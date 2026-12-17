@@ -1,6 +1,10 @@
 """Additional stress tests after unblinding. Do not use to tune the reported model."""
 
-from model import *
+import numpy as np
+import pandas as pd
+from core import CACHE, db, save
+from model import SEED, assess, blocks, dataset, fit, interval, paired, xdata
+from scipy.special import expit
 
 
 def stress():

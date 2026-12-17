@@ -1,8 +1,10 @@
 """Run with Playwright and Chromium or an installed Chrome. No sign-in or server required."""
 
+import os
+import sys
 from pathlib import Path
+
 from playwright.sync_api import sync_playwright
-import os, sys, json
 
 root = Path(__file__).resolve().parents[1]
 url = sys.argv[1] if len(sys.argv) > 1 else (root / "site/index.html").as_uri()

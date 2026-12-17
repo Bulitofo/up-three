@@ -1,7 +1,7 @@
 # Up Three
 ### Does the path to a lead matter?
 
-[Interactive story](https://upthree.shenshaojun.com/) · [Research brief](docs/research.md) · [Method and limitations](docs/methods.md) · [Alternative link](https://up-three.shaojun.chatgpt.site/)
+[Interactive story](https://upthree.shenshaojun.com/) · [Two-page brief (PDF)](docs/Up-Three.pdf) · [Research notes](docs/research.md) · [Method and limitations](docs/methods.md) · [Alternative link](https://up-three.shaojun.chatgpt.site/)
 
 [![Virginia Tech and Maryland reached the same 60–57 score after opposite six-point shifts.](site/cover.png)](https://upthree.shenshaojun.com/)
 
@@ -54,6 +54,7 @@ python -m pip install playwright==1.66.0
 python -m playwright install chromium
 python tests/browser.py
 python tests/cover.py
+python analysis/brief.py
 ```
 
 Set BROWSER_CHANNEL=chrome to use installed Chrome. For automated accessibility checks, set AXE_PATH to a local axe-core 4.14.1 axe.min.js. A public URL may be passed to tests/browser.py. The test exercises viewport widths from 320 to 1440 pixels and all 160 team-season choices. No site credentials are needed.

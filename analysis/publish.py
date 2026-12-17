@@ -1,6 +1,11 @@
 """Prepare display aggregates and model draws. No roster, event feed or individual results table."""
 
-from model import *
+import json
+
+import numpy as np
+import pandas as pd
+from core import CACHE, OUT, ROOT, db
+from model import dataset, leaders, wilson
 
 
 def build():

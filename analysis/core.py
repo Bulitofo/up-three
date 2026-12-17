@@ -1,8 +1,12 @@
 """Data access & pregame features. No downloads or raw records in the site."""
 
-from pathlib import Path
-import os, json, duckdb, numpy as np, pandas as pd
+import json
+import os
 from collections import defaultdict
+from pathlib import Path
+
+import duckdb
+import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = Path(os.getenv("WBB_RAW", ROOT / "raw"))

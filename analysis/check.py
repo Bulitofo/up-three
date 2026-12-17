@@ -1,7 +1,11 @@
 """Pin a local copy of BTAA's 2027 release. Optional CSV parity checks are aggregate, not cell equality."""
 
-from core import *
-import sys, hashlib
+import hashlib
+import json
+import sys
+
+import pandas as pd
+from core import OUT, RAW, ROOT, db
 
 
 def inventory():

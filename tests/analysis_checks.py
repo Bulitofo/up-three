@@ -1,10 +1,16 @@
 """Independent assertions for the tables and all numeric story anchors."""
 
-from pathlib import Path
 import sys
+from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "analysis"))
-from model import *
+import json
+
+import numpy as np
+import pandas as pd
+from core import OUT, ROOT, db, pregame
+from model import dataset, leaders, xdata
+from scipy.special import expit
 
 z = dataset()
 s = pd.read_csv(OUT / "seasons.csv")
@@ -36,8 +42,12 @@ c.execute(
 )
 changed = pregame(c)
 assert np.allclose(
-    original.gap[original.game_date <= t.game_date.min().replace(month=1, day=1)],
-    changed.gap[changed.game_date <= t.game_date.min().replace(month=1, day=1)],
+    original.gap[
+        original.game_date <= original.loc[original.season >= 2025, "game_date"].min()
+    ],
+    changed.gap[
+        changed.game_date <= original.loc[original.season >= 2025, "game_date"].min()
+    ],
 )
 assert not np.allclose(original.gap, changed.gap)
 m = json.loads((OUT / "metrics.json").read_text())
