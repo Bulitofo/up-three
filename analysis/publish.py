@@ -8,10 +8,33 @@ from core import CACHE, OUT, ROOT, db
 from model import dataset, leaders, wilson
 
 
+def overlap(z):
+    """Counts of neighboring training situations, never game rows or outcomes."""
+    train = leaders(z[z.season <= 2023])
+    out = {}
+    for v in [-1, 0, 1]:
+        rows = []
+        for m in range(1, 11):
+            a = train[(train.site == v) & (abs(train.lead - m) <= 1)]
+            rows.append(
+                [
+                    [int((abs(g.change - d) <= 2).sum()) for d in range(-8, 9)]
+                    for g in [
+                        a[(abs(a.strength - e) <= 50)] for e in range(-150, 151, 25)
+                    ]
+                ]
+            )
+        out[str(v)] = rows
+    return out
+
+
 def build():
     c = db()
     z = dataset().query("prefix_ok and abs(m300)<=10")
     l = leaders(z)
+    full = pd.read_parquet(CACHE / "extension.parquet")
+    flips = full[full.net1 * full.net5 < 0].game_id
+    l["flip"] = l.game_id.isin(flips)
     bt = dict(
         c.sql(
             "select team_id,team from teams where conference_id=7 order by team"
@@ -31,7 +54,7 @@ def build():
         for year in ["All seasons", *range(2020, 2027)]:
             p = part if isinstance(year, str) else part[part.season == year]
             comps[key][year] = [
-                group(x)
+                group(x) + [int(x.flip.sum())]
                 for x in (p, p[p.lead <= 3], p[p.lead.between(4, 6)], p[p.lead >= 7])
             ]
     # Two editorial examples. A compressed scoring staircase, no event or player IDs.
@@ -60,7 +83,22 @@ def build():
                 day=r.game_date.strftime("%b %d, %Y"),
             )
         )
+    metrics = json.loads((OUT / "extension.json").read_text())
     data = {
+        "benchmark": json.loads((OUT / "benchmark.json").read_text()),
+        "windows": json.loads((OUT / "windows.json").read_text()),
+        "extension": {
+            fold: {key: rec["relative"] for key, rec in metrics[fold].items()}
+            for fold in (
+                "test",
+                "three",
+                "forward2023",
+                "forward2024",
+                "forward2025",
+                "forward2026",
+            )
+        },
+        "support": overlap(z),
         "games": games,
         "schools": comps,
         "models": json.loads((OUT / "metrics.json").read_text()),

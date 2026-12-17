@@ -5,11 +5,26 @@
 
 ### Abstract
 
-At 5:00 in the fourth quarter, does a team that erased a deficit have a better chance of winning than a team whose lead just shrank? Across seven seasons of NCAA women’s basketball, 1,575 games had a three-point leader at that instant. The leaders that gained at least two points of margin in the previous five minutes won 70.9% of the time. Those that lost at least two won 71.2%. To test how much the path added, we used logistic regression on a wider sample of 15,104 games within ten points, including ties. In 4,510 games from two later seasons, adding pregame Elo to margin and venue reduced Brier error by 0.004132. Adding net movement reduced it by 0.000001. Estimated gains for both features were uncertain in the 490-game exact-three subset. These results concern a five-minute scoring summary. They leave open whether specific possessions or uninterrupted runs carry information.
+Would a comeback make you more confident in a three-point lead with five minutes left? We reconstructed the score at that instant in seven seasons of NCAA women’s basketball. In 316 of 1,575 three-point games, the direction of recent scoring reversed when the window narrowed from five minutes to one. The fitted model valued a six-point rise versus a six-point fall at 0.04 equivalent points of lead (95% interval −0.36 to +0.46) at equal strength. In 4,510 later games within ten points, adding pregame Elo to margin and venue cut Brier error by 2.80%. Five-minute net change cut it by less than 0.01% more. Neither gain was clear in the 490 games with a three-point lead. Exploratory checks with unanswered points and inferred possession also left uncertainty. We test prediction, without identifying a causal effect of momentum.
 
 ### A pair of identical scoreboards
 
 On January 31, 2021, Virginia Tech trailed North Carolina 49–52 after three quarters. On December 29, 2024, Maryland led Michigan State 57–48 at the same point. After five minutes of the fourth, each home team led 60–57. Both ultimately won, 73–69 and 72–66. We chose these examples for their shared score, venue, similar pregame gaps and opposite six-point movements. The story lets a reader replay the staircase in each game. It tests the intuition on the full sample separately.
+
+At 6:00 the home scores were 60–54 and 57–57. From then to 5:00 the leaders moved −3 and +3, reversing their longer changes of +6 and −6. The games illustrate the question and do not form a matched causal experiment.
+
+### The same 1,575 games through two windows
+
+Each cell counts games. Both windows end at 5:00. We always use the perspective of the team ahead then. Even means no net change in that team’s margin.
+
+|Five minutes / one minute|Gain|Even|Loss|Total|
+|---|---:|---:|---:|---:|
+|Gain|388|209|**177**|774|
+|Even|62|34|53|149|
+|Loss|**139**|185|328|652|
+|Total|589|428|558|1,575|
+
+These leaders won 118 of 177 games in the upper right and 97 of 139 in the lower left. Of the other 1,259 games, 543 had at least one flat window and 716 had matching nonzero directions. The reversal count was 93 of 490 (19.0%) in the two test seasons. [Annual counts](../results/reversals.csv) · [All windows](../results/windows.json)
 
 ### The descriptive comparison
 
@@ -17,14 +32,14 @@ Each row below uses the eventual winner, including overtime. All rates refer to 
 
 |Group at 5:00|Wins / games|Win rate|95% interval|
 |---|---:|---:|---:|
-|Gained at least 2 points of margin|462 / 652|70.9%|67.3–74.2%|
-|Moved by at most 1 either way|296 / 405|73.1%|68.6–77.2%|
-|Lost at least 2 points of margin|369 / 518|71.2%|67.2–75.0%|
+|Gained ground over five minutes|551 / 774|71.2%|67.9–74.3%|
+|No change|109 / 149|73.2%|65.6–79.6%|
+|Lost ground|467 / 652|71.6%|68.0–74.9%|
 |Rated at least 50 Elo points above opponent|481 / 602|79.9%|76.5–82.9%|
 |Absolute rating gap under 50|365 / 512|71.3%|67.2–75.0%|
 |Rated at least 50 below opponent|281 / 461|61.0%|56.4–65.3%|
 
-In the final two seasons alone, the rising group went 149/207 (72.0%) and the falling group 104/155 (67.1%). These smaller samples are noisy and differ in venue and pregame strength. We use paired predictive comparisons below instead of interpreting overlapping intervals as a test.
+In the final two seasons alone, the rising group went 177/248 (71.4%) and the falling group 131/193 (67.9%). The original [two-point cutoff](../results/three.csv) gives 70.9% vs. 71.2% across all seven seasons. We use any nonzero movement in this version so that the groups match the flow diagram. These smaller samples are noisy and differ in venue and pregame strength. We use paired predictive comparisons below instead of interpreting overlapping intervals as a test.
 
 ### What the simulator estimates
 
@@ -47,12 +62,22 @@ The target is the final result for the listed home team. Rates and forecasts nam
 |Add Elo gap|0.143694|0.443777|0.004132|0.002473 to 0.005877|
 |Add five-minute movement|0.143693|0.443775|0.000001|−0.000018 to 0.000022|
 
-The unrounded relative error reduction from Elo was 2.80%. Net movement gave a small positive gain in 2025 and a small negative gain in 2026. In the 490 three-point test games, Elo’s estimated gain was 0.002605 (−0.002879 to 0.008574). Movement’s was 0.000049 (−0.000021 to 0.000119). Both intervals include zero. Ratings helped across the broader close-game sample.
+The relative error reduction from Elo was 2.80%. Net movement gave a small positive gain in 2025 and a small negative gain in 2026. In the 490 three-point test games, Elo’s estimated gain was 0.002605 (−0.002879 to 0.008574). Movement’s was 0.000049 (−0.000021 to 0.000119). Both intervals include zero. Ratings helped across the broader close-game sample.
 
 **Calibration matters.** Mean predicted home win probability was 56.0%, compared with 55.0% observed. The 50–60% band was less reliable, averaging 54.9% predicted and 48.3% observed across 259 games. A forecast just above half should be treated cautiously.
 
+### Is a rally worth a point?
+
+One scoreboard point changes fitted log odds by the margin coefficient. Divide the fitted difference between a +6 and a −6 swing by that coefficient. At equal ratings the contrast is **+0.04 points of lead**, with a 95% training-week interval of −0.36 to +0.46. With no swing, +100 versus −100 Elo is +2.29 points (1.96 to 2.63). That conversion relies on a common linear slope in log odds.
+
+What if a forecaster insisted on a one-point bonus? Refit using adjusted margin M + D/12. The two three-point leads then enter as 3½ and 2½. Error rose by 0.19% across 4,510 games and fell by 0.40% in the nested 490. The corresponding intervals for **error reduction** were [−0.54%, +0.18%] and [−0.49%, +1.30%]. Neither established an improvement. [All six weights](../results/benchmark.json)
+
+### Beyond net points
+
+We revisited the original test years with new features. Across 4,510 games, the error reduction was −0.042% for unanswered points and +0.149% for inferred possession when each was added separately to margin, venue and ratings. Both intervals include zero. So did every estimate for net change over one to five minutes. In the smaller sample, adding inferred possession after both scoring measures gave a positive interval. Multiple unadjusted comparisons and reuse of seasons make this finding provisional. [Full checks](methods.md#exploratory-checks)
+
 ### How to use this result
 
-For a broadcast, show the score, time and relative quality of the teams before calling a shrinking lead a collapse. For a coach, the study does not estimate the effects of a timeout, substitution or shot selection. A possession-aware replication could separate shooting sequences from a net point change.
+For a broadcast, show the score, time and relative quality of the teams before calling a shrinking lead a collapse. For a coach, the study does not estimate the effects of a timeout, substitution or shot selection. A future season with verified possession and foul counts could test the most promising follow-up without reusing these outcomes.
 
 [Methods and references](methods.md) · [Tables and checks](../results/) · [Interactive version](https://upthree.shenshaojun.com/)

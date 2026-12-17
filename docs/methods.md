@@ -54,7 +54,49 @@ Post-analysis checks also independently resample train and test weeks together, 
 
 All 12 alternative specifications in [sensitivity.csv](../results/sensitivity.csv) yield movement intervals containing zero. They cover score bands, a two-minute window, nonlinear terms, excluding 2021, stricter late-feed checks, conference games, site, season timing, current Big Ten participation and rating parameters. These exploratory checks are correlated. A near-zero average change cannot establish zero effect for every team or situation. An especially narrow conditional error interval partly reflects how close the two frozen forecasts already are.
 
-The evidence is predictive. Score paths are selected, and conditioning on the current margin can associate prior strength with scoring changes. The study cannot identify a psychological mechanism or an effect of interventions. It does not model possession, foul trouble, bonus status, lineups, or exact timeouts. Repeated matchups, schedule selection, roster changes and misclassified venues remain risks. Small team samples show counts only below five, with Wilson intervals otherwise. Team summaries are unadjusted.
+The evidence is predictive. Score paths are selected, and conditioning on the current margin can associate prior strength with scoring changes. The study cannot identify a psychological mechanism or an effect of interventions. The original fit omits possession, foul trouble, bonus status, lineups, or exact timeouts. Repeated matchups, schedule selection, roster changes and misclassified venues remain risks. Small team samples show counts only below five, with Wilson intervals otherwise. Team summaries are unadjusted.
+
+## Exploratory checks
+
+The first test results were known before we designed these extensions. The additions reuse the same seasons. We retained the original forecast, time split and weights. See the [analysis decisions](extension-plan.md). These are pointwise, unadjusted intervals. An isolated positive result among these checks needs replication on new seasons.
+
+### Defining a reversal
+
+For each team leading by exactly three, let L(t) be its lead at clock time t, including events recorded at t. Define D_k = L(5:00) − L((5+k):00) for k from 1 to 5. A reversal occurs if D_k × D_5 < 0. A product of zero is a separate category. Divide by all qualifying games, including those with a flat window. This measures sensitivity to the window, without assigning a rate of psychological momentum. The opening pair was chosen for illustration. Windows overlap and the signs need not be independent.
+
+The [window tables](../results/windows.json) store counts, wins and Wilson endpoints. The three rows and columns are positive, zero, negative in that order. The earlier two-point rule in [three.csv](../results/three.csv) is retained for comparison. The team filters count strict reversals within the displayed 1–10 point sample. They use present-day Big Ten membership, including earlier games. The replay and all nine paths are available by keyboard. The display shows counts alone for fewer than five observations.
+
+### Forecasting and the value of a point
+
+For two leaders at the same M and V, each with a different opponent, the simulator expresses A’s advantage in points of lead.
+
+    equivalent points = (2 b3 E + 2 b4 D) / b1
+
+This is the change in B’s lead required to match A’s fitted log odds at fixed other features. It stays the same as the common margin changes, while the difference in probabilities changes. Evaluate the ratio inside each paired refit. All 1,000 margin slopes were positive. This rescaling depends on the additive linear logit and conditional features. It is neither a physical score nor a causal substitution. For context the simulator counts training leaders in the same venue category, within ±1 margin, ±50 pregame Elo points and ±2 net change. A count below ten triggers a display warning. This heuristic does not measure effective sample size or validate a prediction.
+
+[Six restricted forecasts](../results/benchmark.json) replace M with M + wD/12 and omit D as an independent term. Fit margin, venue and strength afresh in the training years for every fixed w. A value of +1 gives the rising team half a point and the falling team minus half for the illustrative pair. Negative weights favor the opposite pattern. The scale applies continuously to all games. The benchmark w = 0 reproduces the original strength model. No weight is selected using test scores.
+
+Relative Brier improvement is 100 times the sum of the paired loss differences divided by the sum of the original losses. Both sums are recomputed within each of 5,000 week resamples. This is a percentage of baseline squared error, distinct from the percentage-point difference in win probability. Even a narrow interval in the training model for equivalent points does not guarantee superior accuracy in later seasons.
+
+### Unanswered points and likely possession
+
+Count consecutive points by the last scoring side using score changes through 5:00, including free throws, stopping at the last opposing score or the start of Q4. Give home points a positive sign and away points a negative sign. This does not distinguish free throws from baskets or track possessions between scores.
+
+Use the last eligible action at 5:00–5:30 inclusive. Ignore substitutions and three timeout codes. A steal or live offensive or defensive rebound suggests the acting team, a made field goal or a recorded lost-ball turnover suggests the opponent. Other last actions, unknown sides and stale evidence give zero. See the explicit event names in [possession.py](../analysis/possession.py). A zero signal assumes no directional advantage from the missing hint. Fouls and other unresolved sequences may be systematically different.
+
+The proxy resolves 3,409 of 4,510 test games. In the separate [audit](../results/control_audit.json), 3,255 resolved games have a subsequent field-goal attempt or recorded lost-ball turnover in the next 30 seconds. Of these, 3,091 agree with the proxy. That next actor is imperfect evidence. It is never used to fill a missing hint, filter the model sample or compute a feature. [Season and event counts](../results/control_check.csv)
+
+|One addition to margin, venue and Elo|Test games|Relative error reduction|Paired 95% interval|
+|---|---:|---:|---:|
+|Net movement over five minutes|4,510|+0.001%|−0.013% to +0.015%|
+|Unanswered points|4,510|−0.042%|−0.110% to +0.029%|
+|Likely possession|4,510|+0.149%|−0.121% to +0.429%|
+|Likely possession in resolved games|3,409|+0.200%|−0.162% to +0.574%|
+|Likely possession after a rebound or steal|1,458|+0.316%|−0.587% to +1.223%|
+
+The restricted samples also restrict training. Adding both scoring variables after the ball hint gave −0.082% [−0.233%, +0.072%] over 4,510 games. Adding the ball hint after the scoring variables gave +0.122% [−0.180%, +0.434%] overall and +0.876% [+0.169%, +1.612%] for exactly three. The hint alone after Elo in the smaller group gave +0.656% [−0.003%, +1.309%]. Model order and sample matter. The fitted [possession contrast](../results/control_model.json) is an association in training data and cannot be used as evidence of later accuracy.
+
+Each forward check refits on every earlier season from 2020 onward. Elo reduced Brier error by 2.51%, 2.52%, 3.57% and 2.03% in seasons ending 2023–26. The five-minute gain alternated in sign. The possession effect was favorable in the 2024 fold and slightly negative by 2026. The folds share training years, and the main 2026 predictions exclude 2024–25 outcomes from coefficient estimation. [Full-precision estimates, log losses, intervals and coefficients](../results/extension.json)
 
 ## Research context
 

@@ -1,100 +1,653 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Up Three | Does the path to a lead matter?</title>
-<meta name="description" content="Two games. One score. Test your basketball instincts against seven seasons of NCAA women’s basketball.">
-<meta property="og:title" content="Up Three — Does the path to a lead matter?"><meta property="og:description" content="An interactive story about 15,104 games within ten points at 5:00 in women’s college basketball."><meta property="og:image" content="https://up-three.shaojun.chatgpt.site/cover.png">
-<link rel="icon" href="ball.svg"><link rel="stylesheet" href="style.css">
-<link rel="preload" href="fonts/barlow.woff2" as="font" type="font/woff2" crossorigin>
-<script defer src="data.js"></script><script defer src="story.js"></script></head>
-<body>
-<a class="skip" href="#story">Skip to story</a>
-<header><div class="wide mast"><a class="brand" href="#top"><img src="ball.svg" alt="" width="29" height="29">THE FOURTH QUARTER</a><nav aria-label="Sections"><a href="#story">Evidence</a><a href="#lab">Simulator</a><a href="#teams">Teams</a><a href="#methods">Methods</a></nav></div><div id="progress"></div></header>
-<main id="top">
-<section class="dark open"><div class="wide">
-<div class="front">
-<div class="lede">
-<p class="eyebrow">NCAA women’s basketball</p>
-<h1>UP <span>THREE</span></h1>
-<p class="deck">Five minutes left. Two teams lead <span style="white-space:nowrap">60–57.</span> Which lead would you take?</p>
-<p class="intro"><strong class="mint">Virginia Tech</strong> just erased a three-point deficit. <strong class="orange">Maryland</strong> watched a nine-point cushion shrink to three.</p>
-<div class="by">By <b>Shaojun Shen</b> <span>·</span> Gies MSBA <span>·</span> Illinois</div>
-</div>
-<figure class="court">
-<div class="clockrow"><span>FOURTH QUARTER</span><output id="clock" for="scrub">5:00</output><button class="bare" id="replay">Replay</button></div>
-<div id="paths"></div>
-<label class="sr" for="scrub">Replay time elapsed in the fourth quarter</label><input type="range" id="scrub" min="0" max="300" value="300" step="1">
-<div class="scores" id="scores"></div>
-<figcaption>Drag the slider to retrace both games. The lines track each home team’s lead, in points.</figcaption>
-</figure>
-</div>
-<div class="decision"><div class="pick"><h2>Who’s more likely to win?</h2>
-<div class="choices" role="group" aria-label="Choose the stronger position"><button data-pick="0">Virginia Tech</button><button data-pick="1">Maryland</button><button data-pick="2">Too close to call</button></div></div>
-<p id="answer" role="status">Make your pick to see how both games ended. Your choice stays on this device.</p></div>
-</div></section>
-<noscript>Please enable JavaScript to replay these games and explore the data.</noscript>
-<section id="story" class="wide scroll">
-<div class="steps">
-<article id="moment"><p class="tag">The score at 5:00</p><h2>What did the last five minutes buy?</h2>
-<p>Across seven seasons, <strong>1,575 games</strong> had a three-point lead with five minutes left. Some leaders had just pulled ahead. Others were hanging on.</p>
-<p>Group those games by the change in the leader’s margin since the start of the fourth. Teams that gained at least two points won <b>70.9%</b>. Those that gave up at least two won <b>71.2%</b>.</p>
-<p>Both groups won about seven games in ten. In the two test seasons alone the rates were 72.0% and 67.1%. The wider intervals leave room for either group to be ahead.</p></article>
-<article id="prior"><p class="tag">Before tipoff</p><h2>Now sort the same games by strength.</h2>
-<p>Each team starts a game with an Elo rating, a running estimate of strength based on earlier results. Beating a stronger opponent earns a bigger boost.</p>
-<p>Among the same three-point leaders, teams rated at least 50 points above their opponents won <b>79.9%</b>. Those at least 50 below won <b>61.0%</b>.</p>
-<p>The groups faced different opponents and played in different venues. A model lets us compare teams at the same venue with the same rating advantage.</p></article>
-</div>
-<figure class="stick"><h3 id="observedTitle">Who won after leading by three?</h3>
-<div class="tabs" role="group" aria-label="Regroup three-point leads"><button data-sort="change" aria-pressed="true">Recent scoring</button><button data-sort="strength" aria-pressed="false">Pregame strength</button></div>
-<label class="hold"><input id="hold" type="checkbox"> Show only the two test seasons</label><div id="splitChart" aria-live="polite"></div>
-<figcaption><span class="key won"></span>Win <span class="key lost"></span>Loss <span class="key line"></span>95% interval<br>Each dot is one game. The whiskers show uncertainty in each win rate. <span id="timeScope">All seven seasons combined.</span></figcaption>
-</figure></section>
-<section id="lab" class="dark"><div class="wide">
-<div class="sectionHead"><div><p class="eyebrow">The five-minute simulator</p><h2>Change the past.<br><em>Keep the lead.</em></h2></div>
-<p>Give two teams the same lead in separate games. Change how they got there, then change how strong they were before tipoff. Watch the gap between their chances of winning.</p></div>
-<p class="simnote">On a neutral court, with evenly matched opponents, a six-point rally and a six-point slide are only <strong>0.25 percentage points</strong> apart in the model. Try “Opposite ratings” to see what changes.</p><div class="presets" role="group" aria-label="Model presets"><button data-set="path" aria-pressed="true">Opposite runs</button><button data-set="elo" aria-pressed="false">Opposite ratings</button><button data-set="both" aria-pressed="false">Underdog rally</button></div>
-<div class="labgrid"><div class="sliders">
-<label for="lead">Lead at 5:00 <output id="leadText" for="lead"></output></label>
-<input type="range" id="lead" min="1" max="10" value="3">
-<label for="run">Margin change since quarter start <output id="runText" for="run"></output></label>
-<input type="range" id="run" min="0" max="8" value="6">
-<label for="rating">Pregame Elo gap vs. opponent <output id="ratingText" for="rating"></output></label>
-<input type="range" id="rating" min="-150" max="150" step="25" value="0">
-<label for="venue">Where both leaders play</label><select id="venue"><option value="0">Neutral court</option><option value="1">At home</option><option value="-1">On the road</option></select>
-</div>
-<figure class="prediction"><h3>Estimated chance of winning</h3>
-<div id="sim" role="status"></div>
-<figcaption>Ranges are 95% bootstrap intervals for model estimates. Each team faces a different opponent. Unusual combinations rely more on model assumptions.</figcaption></figure></div>
-</div></section>
-<section id="test" class="wide chapter"><div class="sectionHead"><div><p class="tag">The out-of-sample test</p><h2>Did the extra clue help?</h2></div><p>We trained on 8,090 games, checked the next 2,504, then froze the model for <b>4,510 games</b> in the 2024–25 and 2025–26 seasons. All were tied or within ten points at 5:00.</p></div>
-<div class="testing">
-<figure><h3>How much did prediction error fall?</h3><div id="gain"></div>
-<figcaption>Change in Brier score, a measure of squared probability error. Each step builds on the previous one, starting with margin and venue. Positive values mean better forecasts. Ranges show 95% paired intervals across test weeks.</figcaption></figure>
-<div class="copy"><p>Across all 4,510 games, pregame strength helped. Once the model knew the margin, venue and ratings, recent scoring barely changed the forecast.</p><p><b>Exactly three ahead?</b> In just those 490 test games, neither improvement was clear. The evidence for ratings comes from the wider sample.</p>
-<p>The recent scoring signal stayed weak with a shorter window and more flexible models. This is a test of <em>net scoring</em>. Possession, fatigue and the order of baskets could still matter.</p></div>
-</div>
-<details id="audit"><summary>Check the forecasts against actual results</summary><div class="testing"><figure><div id="cal"></div><figcaption>The diagonal marks perfect agreement. Points show the mean forecast and actual win rate for each ten-point probability band. Whiskers show 95% Wilson intervals.</figcaption></figure><div class="copy"><p>In the 50–60% band, the model predicted an average 54.9% chance for the listed home team. Those teams won only 48.3% of 259 games. The model can be overconfident near a toss-up.</p><div id="metricTable"></div></div></div></details>
-</section>
-<section class="tinted" id="teams"><div class="wide chapter">
-<div class="sectionHead"><div><p class="tag">The Big Ten lens</p><h2>How often did your team hold on?</h2></div><p>Start with Illinois. In the games we could verify, the Illini won 8 of 11 when leading by one to three points at 5:00. See how quickly the uncertainty grows when you narrow the sample.</p></div>
-<div class="testing">
-<div><div class="filters"><label for="school">Leading team<select id="school"></select></label><label for="season">Season ending<select id="season"></select></label></div>
-<p id="teamSummary" role="status"></p><p class="note">The 18 current Big Ten schools are shown across all seven seasons, including games before they joined. Opponents can be from any conference. These are observed records with different schedules and opponents.</p></div>
-<figure><h3>Win rate by lead at 5:00</h3><div id="teamChart"></div><figcaption>Lines show 95% Wilson intervals. Fewer than five games? Only counts are shown. Ties at 5:00 are excluded here.</figcaption></figure>
-</div></div></section>
-<section class="wide chapter end" id="methods"><div class="sectionHead"><div><p class="tag">The final buzzer</p><h2>The lead counts.<br><em>The route adds little.</em></h2></div><p>Virginia Tech and Maryland both held on. Across close games, pregame ratings improved forecasts. The direction the score had just moved added little.</p></div>
-<details><summary>Sources and sample</summary><div class="prose">
-<p>The <a href="https://btaa.org/technology/love-data-week/data-viz-student-championship">2027 Big Ten Academic Alliance student competition</a> supplied NCAA women’s basketball data from ESPN via SportsDataverse and wehoop. We examined all six tables and used the schedule, play-by-play and team directory. No outside results were added.</p>
-<p>We found 38,147 completed, decisive games with positive scores in seasons ending 2020–26. Of these, 32,735 passed timing and score checks through 5:00. We kept 15,104 within ten, including 804 ties. In games with a usable quarter breakdown, 24 of 15,672 third-quarter scores disagreed with the event feed. Some errors may remain. Incomplete coverage can change the mix of teams and games.</p>
-<p>At 5:00 we include all recorded actions showing that time. The opening examples were chosen for matching scores, opposite six-point swings and similar rating gaps. The clock uses the last recorded score at each second. Outcomes include overtime.</p></div></details>
-<details><summary>Model, assumptions and uncertainty</summary><div class="prose">
-<p>We forecast the listed home team’s final win probability with logistic regression. At 5:00, M is its margin, V is 1 at home and 0 on neutral courts, E is its Elo advantage in hundreds of points, and D is the change in margin since the third-quarter horn. For a visiting team, reverse all signs, including V.</p>
-<p class="formula">log odds ≈ 0.335 M + 0.221 V + 0.383 E + 0.00105 D</p>
-<p>Elo updates after each game date from 2005–06 onward with K = 24, a 65-point home adjustment and 70% carryover each season. The model was fit on seasons ending 2020–23 and checked on 2024. The coefficients stayed fixed during 2025–26. Ratings continued to update using earlier days.</p>
-<p>For model uncertainty we refit on 1,000 resamples of training weeks. The interval for the difference uses both forecasts from each refit. For test error we resample weeks 5,000 times with the same games for each model. Repeated teams may still make intervals too narrow. The simulator compares scenarios, without claiming a scoring run causes a win.</p>
-<p>For background see <a href="https://arxiv.org/abs/2204.11777">Maddox, Sides and Harvill</a> on in-game forecasts and <a href="https://wehoop.sportsdataverse.org/articles/womens-college-basketball-win-probability-model.html">wehoop’s model notes</a>. This analysis estimates its own probabilities.</p></div></details>
-<details><summary>Credits, code and AI disclosure</summary><div class="prose"><p>A project by Shaojun Shen, MS in Business Analytics, Gies College of Business, University of Illinois Urbana-Champaign. OpenAI Codex assisted with research, question selection, data checks, statistical modeling, writing, design, code, testing and deployment. The results come from computations on the supplied data.</p><p><a href="https://github.com/Bulitofo/up-three">Analysis, checks and source code on GitHub</a></p></div></details>
-</section>
-</main>
-<footer><div class="wide mast"><span class="brand"><img src="ball.svg" width="29" height="29" alt=""> UP THREE</span><a href="#top">Back to the start</a></div></footer>
-</body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Up Three | Does the path to a lead matter?</title>
+    <meta
+      name="description"
+      content="Two games. One score. Test your basketball instincts against seven seasons of NCAA women’s basketball."
+    />
+    <meta
+      property="og:title"
+      content="Up Three — Does the path to a lead matter?"
+    />
+    <meta
+      property="og:description"
+      content="An interactive story about 15,104 games within ten points at 5:00 in women’s college basketball."
+    />
+    <meta
+      property="og:image"
+      content="https://upthree.shenshaojun.com/cover.png"
+    />
+    <link rel="icon" href="ball.svg" />
+    <link rel="stylesheet" href="style.css?v=2" />
+    <link
+      rel="preload"
+      href="fonts/barlow.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <script defer src="data.js?v=2"></script>
+    <script defer src="story.js?v=2"></script>
+  </head>
+  <body>
+    <a class="skip" href="#story">Skip to story</a>
+    <header>
+      <div class="wide mast">
+        <a class="brand" href="#top"
+          ><img src="ball.svg" alt="" width="29" height="29" />THE FOURTH
+          QUARTER</a
+        >
+        <nav aria-label="Sections">
+          <a href="#story">Evidence</a><a href="#lab">Simulator</a
+          ><a href="#teams">Teams</a><a href="#methods">Methods</a>
+        </nav>
+      </div>
+      <div id="progress"></div>
+    </header>
+    <main id="top">
+      <section class="dark open">
+        <div class="wide">
+          <div class="front">
+            <div class="lede">
+              <p class="eyebrow">NCAA women’s basketball</p>
+              <h1>UP <span>THREE</span></h1>
+              <p class="deck">
+                Five minutes left. Two teams lead
+                <span style="white-space: nowrap">60–57.</span> Which lead would
+                you take?
+              </p>
+              <p class="intro" id="read">
+                Over five minutes,
+                <strong class="mint">Virginia Tech</strong> erased a three-point
+                deficit. <strong class="orange">Maryland</strong> saw a
+                nine-point lead shrink to three.
+              </p>
+              <div
+                class="tabs lens"
+                role="group"
+                aria-label="Choose a replay window"
+              >
+                <button data-lens="5" aria-pressed="true">
+                  Full five minutes</button
+                ><button data-lens="1" aria-pressed="false">6:00 to 5:00</button
+                ><button data-lens="end" hidden>Final score</button>
+              </div>
+              <div class="by">
+                By <b>Shaojun Shen</b> <span>·</span> Gies MSBA
+                <span>·</span> Illinois
+              </div>
+            </div>
+            <figure class="court">
+              <div class="clockrow">
+                <span>FOURTH QUARTER</span
+                ><output id="clock" for="scrub">5:00</output
+                ><button class="bare" id="replay">Replay</button>
+              </div>
+              <div id="paths"></div>
+              <label class="sr" for="scrub"
+                >Replay time elapsed in the fourth quarter</label
+              ><input
+                type="range"
+                id="scrub"
+                min="0"
+                max="300"
+                value="300"
+                step="1"
+              />
+              <div class="scores" id="scores"></div>
+              <figcaption>
+                Drag to replay each home team’s lead. A solid line tracks
+                Virginia Tech, a dashed line Maryland.
+              </figcaption>
+            </figure>
+          </div>
+          <div class="decision">
+            <div class="pick">
+              <h2>Who’s more likely to win?</h2>
+              <div
+                class="choices"
+                role="group"
+                aria-label="Choose the stronger position"
+              >
+                <button data-pick="0">Virginia Tech</button
+                ><button data-pick="1">Maryland</button
+                ><button data-pick="2">Too close to call</button>
+              </div>
+            </div>
+            <p id="answer" role="status">
+              Pick to reveal both results. Try starting at 6:00. Does it change
+              your pick?
+            </p>
+          </div>
+        </div>
+      </section>
+      <noscript
+        >Please enable JavaScript to replay these games and explore the
+        data.</noscript
+      >
+      <section id="story" class="wide chapter">
+        <div class="sectionHead">
+          <div>
+            <p class="tag">01 &nbsp; / &nbsp; Change the clock</p>
+            <h2>Five minutes or one? <em>The story flips.</em></h2>
+          </div>
+          <p>
+            At 6:00, Virginia Tech was up six and Maryland was tied. Over the
+            next minute, Tech lost three points of its lead and Maryland gained
+            three. Switch from five minutes to one and
+            <b>the direction reverses in one game in five</b> among all 1,575
+            three-point leads.
+          </p>
+        </div>
+        <div class="flowgrid">
+          <figure>
+            <div class="flowhead">
+              <h3>Same three-point lead at 5:00</h3>
+              <label class="hold"
+                ><input type="checkbox" id="hold" /> Final two seasons
+                only</label
+              >
+            </div>
+            <div
+              class="look"
+              role="group"
+              aria-label="Compare five minutes with a shorter window"
+            >
+              <span>Compare with</span><button data-min="4">4 min</button
+              ><button data-min="3">3 min</button
+              ><button data-min="2">2 min</button
+              ><button data-min="1" aria-pressed="true">1 min</button>
+            </div>
+            <div id="flow"></div>
+            <div
+              id="ribbons"
+              role="group"
+              aria-label="Highlight a change in direction"
+            >
+              <button data-route="02"></button><button data-route="20"></button>
+            </div>
+            <figcaption>
+              “Gained” and “Lost” refer to changes in the leader’s margin. Even
+              means no change. Wider ribbons carry more games. Color marks a
+              reversal. Select any ribbon for results.
+            </figcaption>
+          </figure>
+          <div class="flowtext">
+            <p class="tag" id="scope"></p>
+            <p id="flip" aria-live="polite"></p>
+            <p id="balance"></p>
+            <div id="detail" role="status"></div>
+            <details id="matrix">
+              <summary>See all nine paths</summary>
+              <div id="counts"></div>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="tinted">
+        <div class="wide scroll">
+          <div class="steps">
+            <article id="moment">
+              <p class="tag">02 &nbsp; / &nbsp; Follow the lead</p>
+              <h2>Did a rally make the lead safer?</h2>
+              <p>
+                Take the 1,575 games across seven seasons where a team led by
+                three with five minutes left. Count any gain in its margin since
+                the start of the fourth as a rally.
+              </p>
+              <p>
+                Teams that gained ground won <b>71.2%</b>. Those that lost
+                ground won <b>71.6%</b>. A much shorter window tells a slightly
+                different story, but neither split clearly separates winners
+                from losers.
+              </p>
+            </article>
+            <article id="prior">
+              <p class="tag">A different clue</p>
+              <h2>Look back before tipoff.</h2>
+              <p>
+                An Elo rating measures strength using earlier games. Beating a
+                stronger opponent earns a bigger boost.
+              </p>
+              <p>
+                Among those same three-point leaders, teams rated at least 50
+                points above their opponents won <b>79.9%</b>. Those at least 50
+                below won <b>61.0%</b>.
+              </p>
+              <p>
+                These teams played different opponents in different venues. What
+                happens when we hold those differences in check?
+              </p>
+            </article>
+          </div>
+          <figure class="stick">
+            <h3>Who won after leading by three?</h3>
+            <div
+              class="tabs"
+              role="group"
+              aria-label="Regroup three-point leads"
+            >
+              <button data-sort="net5" aria-pressed="true">Five minutes</button
+              ><button data-sort="net1">One minute</button
+              ><button data-sort="rating">Pregame Elo</button>
+            </div>
+            <label class="hold"
+              ><input id="holdRates" type="checkbox" /> Final two seasons
+              only</label
+            >
+            <div id="splitChart" aria-live="polite"></div>
+            <figcaption>
+              Dots show win rates. Lines show 95% Wilson intervals.
+              <span id="timeScope"></span>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+      <section id="lab" class="dark">
+        <div class="wide">
+          <div class="sectionHead">
+            <div>
+              <p class="eyebrow">03 &nbsp; / &nbsp; The simulator</p>
+              <h2>Is a rally worth<br /><em>a point?</em></h2>
+            </div>
+            <p>
+              Team A gained six. Team B lost six. Both lead by three against
+              evenly matched opponents. How much extra credit would you give the
+              team on the rise?
+            </p>
+          </div>
+          <div class="equiv">
+            <div>
+              <h3>Team A’s edge in scoreboard points</h3>
+              <p class="simnote">
+                We translate the difference in win chances into the extra lead
+                that would give the same advantage in the model. Try the rating
+                gap next.
+              </p>
+            </div>
+            <figure>
+              <p id="effective" role="status"></p>
+              <div id="ruler"></div>
+              <figcaption>
+                Zero means equal chances. The line spans the middle 95% of
+                training-week estimates.
+              </figcaption>
+            </figure>
+          </div>
+          <div class="presets" role="group" aria-label="Model presets">
+            <button data-set="path" aria-pressed="true">Opposite swings</button
+            ><button data-set="elo" aria-pressed="false">
+              Opposite ratings</button
+            ><button data-set="both" aria-pressed="false">
+              Underdog rally
+            </button>
+          </div>
+          <div class="labgrid">
+            <div class="sliders">
+              <label for="lead"
+                >Lead at 5:00 <output id="leadText" for="lead"></output
+              ></label>
+              <input type="range" id="lead" min="1" max="10" value="3" />
+              <label for="run"
+                >Margin change since quarter start
+                <output id="runText" for="run"></output
+              ></label>
+              <input type="range" id="run" min="0" max="8" value="6" />
+              <label for="rating"
+                >Pregame Elo gap vs. opponent
+                <output id="ratingText" for="rating"></output
+              ></label>
+              <input
+                type="range"
+                id="rating"
+                min="-150"
+                max="150"
+                step="25"
+                value="0"
+              />
+              <label for="venue">Where both leaders play</label
+              ><select id="venue">
+                <option value="0">Neutral court</option>
+                <option value="1">At home</option>
+                <option value="-1">On the road</option>
+              </select>
+            </div>
+            <figure class="prediction">
+              <h3>Estimated chance of winning</h3>
+              <div id="sim" role="status"></div>
+              <div id="near" role="status"></div>
+              <figcaption>
+                Ranges are 95% bootstrap intervals for model estimates. Each
+                team faces a different opponent. Nearby games share the venue
+                type and are within one point of the lead, 50 Elo points and two
+                points of the margin change.
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+      <section id="test" class="wide chapter">
+        <div class="sectionHead">
+          <div>
+            <p class="tag">04 &nbsp; / &nbsp; Predict the finish</p>
+            <h2>Does the past help us call the game?</h2>
+          </div>
+          <p>
+            We trained on 8,090 games, checked the next 2,504, then tested the
+            forecasts on <b>4,510 games</b> in 2024–25 and 2025–26. All were
+            tied or within ten points at 5:00.
+          </p>
+        </div>
+        <div class="testing">
+          <figure>
+            <h3>Reduction in forecast error</h3>
+            <div class="tabs" role="group" aria-label="Test games by lead">
+              <button data-sample="test" aria-pressed="true">
+                Within 10 · 4,510</button
+              ><button data-sample="three">Up three · 490</button>
+            </div>
+            <div id="gain" aria-live="polite"></div>
+            <figcaption>
+              Percentage change in squared probability error (Brier score).
+              Right of zero means better forecasts. Lines show paired 95%
+              intervals from resampling test weeks. Values are relative to each
+              baseline.
+            </figcaption>
+          </figure>
+          <div class="copy">
+            <p id="verdict" aria-live="polite"></p>
+            <p>
+              Start with the margin and venue. Add pregame strength. Then try
+              each other clue <b>separately</b> on top of all three.
+            </p>
+            <p>
+              What if the order of baskets matters? We counted unanswered
+              points, then tried inferring who had the ball. Neither addition
+              clearly improved the broader forecast.
+            </p>
+            <p class="note">
+              We tested these extra clues after seeing the first results. They
+              need a fresh season for confirmation.
+            </p>
+          </div>
+        </div>
+        <div class="trade testing">
+          <figure>
+            <h3>Give the rally a value. Test it on real games.</h3>
+            <p class="note">
+              Pick a point bonus for a six-point rise versus a six-point fall.
+            </p>
+            <div class="tabs" role="group" aria-label="Scoreboard bonus">
+              <button data-bonus="-1">−1</button
+              ><button data-bonus="-0.5">−½</button
+              ><button data-bonus="0">0</button
+              ><button data-bonus="0.5">+½</button
+              ><button data-bonus="1" aria-pressed="true">+1</button
+              ><button data-bonus="2">+2</button>
+            </div>
+            <div id="tradeChart" aria-live="polite"></div>
+            <figcaption class="note">
+              Reduction in forecast error against zero bonus. Right of zero
+              means a better forecast. Each 95% interval uses paired test weeks.
+            </figcaption>
+          </figure>
+          <div class="copy">
+            <h3>Should a comeback count twice?</h3>
+            <p>
+              Its points already count on the scoreboard. Give the rally a
+              one-point edge and the model treats the two three-point leads as
+              3½ and 2½.
+            </p>
+            <p>
+              We scale the bonus to each game’s actual swing and refit using the
+              training seasons. With a one-point bonus the two samples point
+              opposite ways. Both intervals include zero.
+            </p>
+            <p class="note">
+              This exploratory test uses the same seasons again. The small
+              sample sits inside the large one.
+            </p>
+          </div>
+        </div>
+        <details id="stress">
+          <summary>Try every window and four separate seasons</summary>
+          <div class="testing">
+            <div id="sensitivity"></div>
+            <div class="copy">
+              <p>
+                All five intervals for recent scoring include zero across 4,510
+                games. We also retrained through the previous season and
+                predicted each next one. The direction of the five-minute result
+                varied. Elo helped in each season.
+              </p>
+              <p class="note">
+                These checks reuse seasons. The four forecasts use expanding
+                training sets, so the 2026 fit also learns from 2025. The main
+                comparison above keeps one fixed fit.
+              </p>
+            </div>
+          </div>
+        </details>
+        <details>
+          <summary>How well can we tell who has the ball?</summary>
+          <div class="prose">
+            <p>
+              We used the last nonadministrative action in the 30 seconds
+              through 5:00. A rebound or steal points to the acting team, a made
+              field goal or turnover to the other team. We left 1,101 of 4,510
+              games unresolved and kept them in the model with a neutral signal.
+            </p>
+            <p>
+              As a separate check, we looked at the first shot from the field or
+              turnover in the next 30 seconds. When both readings were
+              available, they agreed in 3,091 of 3,255 games (95.0%). A team can
+              lose the ball before shooting. That next action is an imperfect
+              check and never entered the forecasts.
+            </p>
+            <p>
+              One exploratory comparison deserves another look. In the 490 games
+              with a three-point lead, adding this clue <em>after</em> net
+              change and unanswered points reduced error by 0.88% (95% interval
+              0.17% to 1.61%). The broader interval crossed zero. With many
+              comparisons and no adjustment for multiple testing, this is a lead
+              for future research.
+            </p>
+          </div>
+        </details>
+        <details id="audit">
+          <summary>Check the forecasts against actual results</summary>
+          <div class="testing">
+            <figure>
+              <div id="cal"></div>
+              <figcaption>
+                The diagonal marks perfect agreement. Points show the mean
+                forecast and actual win rate for each ten-point probability
+                band. Whiskers show 95% Wilson intervals.
+              </figcaption>
+            </figure>
+            <div class="copy">
+              <p>
+                In the 50–60% band, the model predicted an average 54.9% chance
+                for the listed home team. Those teams won only 48.3% of 259
+                games. The model can be overconfident near a toss-up.
+              </p>
+              <div id="metricTable"></div>
+            </div>
+          </div>
+        </details>
+      </section>
+      <section class="tinted" id="teams">
+        <div class="wide chapter">
+          <div class="sectionHead">
+            <div>
+              <p class="tag">05 &nbsp; / &nbsp; The Big Ten lens</p>
+              <h2>How often did your team hold on?</h2>
+            </div>
+            <p>
+              Start with Illinois. In the games we could verify, the Illini won
+              8 of 11 when leading by one to three points at 5:00. See how
+              quickly the uncertainty grows when you narrow the sample.
+            </p>
+          </div>
+          <div class="testing">
+            <div>
+              <div class="filters">
+                <label for="school"
+                  >Leading team<select id="school"></select></label
+                ><label for="season"
+                  >Season ending<select id="season"></select
+                ></label>
+              </div>
+              <p id="teamSummary" role="status"></p>
+              <p class="note">
+                The 18 current Big Ten schools are shown across all seven
+                seasons, including games before they joined. Opponents can be
+                from any conference. These are observed records with different
+                schedules and opponents.
+              </p>
+            </div>
+            <figure>
+              <h3>Win rate by lead at 5:00</h3>
+              <div id="teamChart"></div>
+              <figcaption>
+                Lines show 95% Wilson intervals. Fewer than five games? Only
+                counts are shown. Ties at 5:00 are excluded here.
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+      <section class="wide chapter end" id="methods">
+        <div class="sectionHead">
+          <div>
+            <p class="tag">The final buzzer</p>
+            <h2>Read the score.<br /><em>Check the clock.</em></h2>
+          </div>
+          <p>
+            Virginia Tech and Maryland both held on. Change the clock and the
+            rally can become a slide. Across close games, trust the lead and
+            pregame strength first. Recent net scoring added little to that
+            forecast.
+          </p>
+        </div>
+        <details>
+          <summary>Sources and sample</summary>
+          <div class="prose">
+            <p>
+              The
+              <a
+                href="https://btaa.org/technology/love-data-week/data-viz-student-championship"
+                >2027 Big Ten Academic Alliance student competition</a
+              >
+              supplied NCAA women’s basketball data from ESPN via
+              SportsDataverse and wehoop. We examined all six tables and used
+              the schedule, play-by-play and team directory. No outside results
+              were added.
+            </p>
+            <p>
+              We found 38,147 completed, decisive games with positive scores in
+              seasons ending 2020–26. Of these, 32,735 passed timing and score
+              checks through 5:00. We kept 15,104 within ten, including 804
+              ties. In games with a usable quarter breakdown, 24 of 15,672
+              third-quarter scores disagreed with the event feed. Some errors
+              may remain. Incomplete coverage can change the mix of teams and
+              games.
+            </p>
+            <p>
+              At 5:00 we include all recorded actions showing that time. The
+              opening examples were chosen for matching scores, opposite
+              six-point swings and similar rating gaps. The clock uses the last
+              recorded score at each second. Outcomes include overtime. Each
+              window subtracts the leader’s margin at the earlier clock time
+              from its margin at 5:00. Only opposite nonzero signs count as
+              reversals. Unanswered points count consecutive scoring by one side
+              back to the last opposing score or the start of the fourth,
+              including free throws.
+            </p>
+          </div>
+        </details>
+        <details>
+          <summary>Model, assumptions and uncertainty</summary>
+          <div class="prose">
+            <p>
+              We forecast the listed home team’s final win probability with
+              logistic regression. At 5:00, M is its margin, V is 1 at home and
+              0 on neutral courts, E is its Elo advantage in hundreds of points,
+              and D is the change in margin since the third-quarter horn. For a
+              visiting team, reverse all signs, including V.
+            </p>
+            <p class="formula">
+              log odds ≈ 0.335 M + 0.221 V + 0.383 E + 0.00105 D
+            </p>
+            <p>
+              The simulator divides the log odds difference by the coefficient
+              on margin, holding the other inputs fixed. So a gain of six versus
+              a loss of six is worth about 12 × 0.00105 / 0.335 = 0.04 points at
+              equal strength. The scale stays fixed as the lead changes, even
+              when the probability difference changes. To impose a bonus of w,
+              replace M with M + wD/12 and refit without a separate D term.
+            </p>
+            <p>
+              Elo updates after each game date from 2005–06 onward with K = 24,
+              a 65-point home adjustment and 70% carryover each season. The
+              model was fit on seasons ending 2020–23 and checked on 2024. The
+              coefficients stayed fixed during 2025–26. Ratings continued to
+              update using earlier days.
+            </p>
+            <p>
+              For model uncertainty we refit on 1,000 resamples of training
+              weeks. The interval for the difference uses both forecasts from
+              each refit. For test error we resample weeks 5,000 times with the
+              same games for each model. Repeated teams may still make intervals
+              too narrow. The simulator compares scenarios, without claiming a
+              scoring run causes a win.
+            </p>
+            <p>
+              For background see
+              <a href="https://arxiv.org/abs/2204.11777"
+                >Maddox, Sides and Harvill</a
+              >
+              on in-game forecasts and
+              <a
+                href="https://wehoop.sportsdataverse.org/articles/womens-college-basketball-win-probability-model.html"
+                >wehoop’s model notes</a
+              >. This analysis estimates its own probabilities. See the
+              <a
+                href="https://github.com/Bulitofo/up-three/blob/main/docs/methods.md"
+                >full methods and robustness checks</a
+              >.
+            </p>
+          </div>
+        </details>
+        <details>
+          <summary>Credits, code and AI disclosure</summary>
+          <div class="prose">
+            <p>
+              A project by Shaojun Shen, MS in Business Analytics, Gies College
+              of Business, University of Illinois Urbana-Champaign. OpenAI Codex
+              assisted with research, question selection, data checks,
+              statistical modeling, writing, design, code, testing and
+              deployment. The results come from computations on the supplied
+              data.
+            </p>
+            <p>
+              <a href="https://github.com/Bulitofo/up-three"
+                >Analysis, checks and source code on GitHub</a
+              >
+            </p>
+          </div>
+        </details>
+      </section>
+    </main>
+    <footer>
+      <div class="wide mast">
+        <span class="brand"
+          ><img src="ball.svg" width="29" height="29" alt="" /> UP THREE</span
+        ><a href="#top">Back to the start</a>
+      </div>
+    </footer>
+  </body>
+</html>

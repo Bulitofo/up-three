@@ -10,9 +10,11 @@ An independent student project using the 2027 BTAA Data Viz Championship dataset
 
 With five minutes left in a women’s college basketball game, should a three-point lead feel safer if you just came from behind? The interactive story begins with two real games and compares the information in recent scoring with the information in pregame team strength.
 
-- **1,575 games up three.** Leaders gaining at least two points of margin won 70.9%. Leaders giving up at least two won 71.2%.
-- **4,510 later games within ten.** Adding pregame Elo to margin and venue reduced Brier error from 0.147826 to 0.143694. Adding the five-minute change in margin gave 0.143693.
-- **490 exact-three test games.** Neither gain was clear in that smaller slice. Net scoring is only one definition of momentum. This analysis cannot establish causal effects.
+- **Change the window.** Among 1,575 three-point leads at 5:00, 316 (20.1%) changed from a net gain to a net loss or vice versa when the view narrowed from five minutes to one.
+- **Put the rally on the scoreboard.** A six-point gain versus a six-point loss at equal strength was worth an estimated 0.04 points of lead in the fitted model. Its 95% interval runs from −0.36 to +0.46 points. Readers can test six alternative weights on later seasons.
+- **Ask where the evidence holds.** Pregame Elo reduced forecast error by 2.80% over margin and venue in 4,510 close games. Adding five-minute movement reduced it by less than 0.01%. Both estimates have intervals spanning zero in the smaller set of 490 games up exactly three.
+
+Use the [replay](https://upthree.shenshaojun.com/), [trace the same games](https://upthree.shenshaojun.com/#story), [simulate the lead](https://upthree.shenshaojun.com/#lab) or [inspect the forecasts](https://upthree.shenshaojun.com/#test). The extra tests are exploratory. No causal interpretation is intended.
 
 ## Explore locally
 
@@ -45,6 +47,8 @@ For the separate format audit, include the six CSVs and dictionary (rename the l
 |Pregame features|[core.py](analysis/core.py)|[Cohort](results/cohort.csv), [selection](results/selection.csv)|
 |Forecasts and bootstrap|[model.py](analysis/model.py)|[Losses](results/metrics.json), [contrasts](results/contrasts.json), [calibration](results/calibration.csv)|
 |Alternative specifications|[stress.py](analysis/stress.py)|[Sensitivity](results/sensitivity.csv), [stress checks](results/stress.json)|
+|Windows, streaks and likely possession|[possession.py](analysis/possession.py)|[Flow counts](results/windows.json), [paired comparisons](results/extension.json), [diagnostic](results/control_check.csv)|
+|Scoreboard units and fixed bonuses|[benchmark.py](analysis/benchmark.py)|[All weights](results/benchmark.json), [exploratory plan](docs/extension-plan.md)|
 |Graphics inputs|[publish.py](analysis/publish.py)|[Story](site/), [submission copy](submission/entry.md)|
 
 ### Browser checks
@@ -57,7 +61,7 @@ python tests/cover.py
 python analysis/brief.py
 ```
 
-Set BROWSER_CHANNEL=chrome to use installed Chrome. For automated accessibility checks, set AXE_PATH to a local axe-core 4.14.1 axe.min.js. A public URL may be passed to tests/browser.py. The test exercises viewport widths from 320 to 1440 pixels and all 160 team-season choices. No site credentials are needed.
+Set BROWSER_CHANNEL=chrome to use installed Chrome. For other engines, install the corresponding Playwright browser and set ENGINE=webkit or ENGINE=firefox. For automated accessibility checks, set AXE_PATH to a local axe-core 4.14.1 axe.min.js. A public URL may be passed to tests/browser.py. The test exercises viewport widths from 320 to 1440 pixels and all 160 team-season choices. No site credentials are needed.
 
 ## Provenance and assistance
 

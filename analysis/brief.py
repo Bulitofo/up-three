@@ -67,8 +67,9 @@ def lines():
             )
             + "H364"
         )
-        out += f'<path d="{d}" fill="none" stroke="{c}" stroke-width="3.5"/>' + label(
-            43, 15 if j else 186, g["name"], c
+        out += (
+            f'<path d="{d}" fill="none" stroke="{c}" stroke-width="3.5" stroke-dasharray="{"7 4" if j else "none"}"/>'
+            + label(43, 15 if j else 186, g["name"], c)
         )
     for t in range(0, 301, 60):
         out += label(X(t), 212, str(10 - t // 60) + ":00", "#dbe9e4", "middle")
@@ -83,15 +84,17 @@ def lines():
 html = f"""<!doctype html><html lang="en"><meta charset="utf-8"><title>Up Three · Research brief · Shaojun Shen</title><style>{style}</style>
 <section>{top(1)}
 <div class="hero"><div><h1>UP <span>THREE</span></h1><p>Five minutes left. Two teams lead 60–57. Which lead would you take?</p><div class="note">Home margin in points during the first half of the fourth quarter.</div></div>{lines()}</div>
-<h2>One score, two paths</h2>
-<p>Virginia Tech trailed North Carolina by three after the third quarter. Maryland led Michigan State by nine. Five minutes later, both home teams were up three. Virginia Tech went on to win 73–69 in January 2021. Maryland won 72–66 in December 2024.</p>
-<p>How much should a comeback change our expectations once we know the score? We found <b>1,575 games</b> with exactly this lead and clock in seven seasons of NCAA women’s basketball. Grouping the same games two ways gives very different pictures.</p>
+<h2>How long does a rally last?</h2>
+<p>Virginia Tech opened the fourth down three against North Carolina. Maryland was up nine against Michigan State. By 5:00, both led by three. But at 6:00, Tech led by six and Maryland was tied. Over that one minute, both scoring trends reversed. Both teams held on to win.</p>
+<p>In seven seasons of NCAA women’s basketball, <b>316 of 1,575 three-point leads (20.1%)</b> switched from a gain to a loss or vice versa when we shortened the window from five minutes to one. In 543 games at least one window was even. The other 716 kept the same direction.</p>
 <table><thead><tr><th>What the leader brought to 5:00</th><th>Wins / games</th><th>Win rate</th><th>95% interval</th></tr></thead><tbody>"""
-for j, row in enumerate([data["groups"][i] for i in (2, 1, 0, 5, 4, 3)]):
+w = data["windows"]["all"]
+for j, (n, k, lo, hi) in enumerate(w["net5"] + w["rating"]):
+    row = dict(n=n, wins=k, rate=k / n, lo=lo, hi=hi)
     name = [
-        "Gained at least two points of margin",
-        "Margin changed by at most one",
-        "Lost at least two points of margin",
+        "Gained ground",
+        "Margin unchanged",
+        "Lost ground",
         "Rated at least 50 Elo points higher",
         "Less than 50 Elo points apart",
         "Rated at least 50 Elo points lower",
@@ -107,12 +110,12 @@ html += f"""</tbody></table><p class="note">The top three rows use the change si
 <tr><td>Add five-minute net change</td><td>0.143693</td><td>0.443775</td><td>+0.000001</td></tr></table>
 <p class="note">Brier error averages the squared difference between a forecast and the binary result. Lower error is better. Gains compare each model with the one above it. All outcomes include overtime.</p>
 <p>Pregame ratings reduced error by 2.8% relative to the baseline. The 95% interval for the absolute improvement was 0.002473 to 0.005877. Adding net movement barely helped (−0.000018 to +0.000022). In the 490 test games with a three-point lead, both gains were uncertain.</p>
-<h3>Two controlled comparisons</h3>
-<p>At +3 on a neutral court, compare predicted win probabilities between two hypothetical games. Change either the scoring path or the pregame rating gap.</p>
+<h3>Is a rally worth a point?</h3>
+<p>At +3 on a neutral court, the model gives a six-point gain versus a six-point loss the same edge as <b>0.04 points of lead</b> (95% interval −0.36 to +0.46). Compare that with the rating gap below.</p>
 <div class="contrast"><div><strong>Evenly matched opponents</strong><span>From three down vs. nine up</span><b>+0.25 pp</b><span>95% range −2.35 to +3.02 pp</span></div><div><strong>No change in margin</strong><span>Elo advantage of +100 vs. −100</span><b>+14.97 pp</b><span>95% range +12.89 to +17.06 pp</span></div></div>
 <p class="note">pp = percentage points. We refit on 1,000 resamples of training weeks for these model ranges and used 5,000 paired resamples of test weeks for error comparisons. Repeated teams can make intervals too narrow.</p>
-<h3>Where the inference stops</h3><p>Net change omits possession, foul trouble and the timing of runs. Coverage is incomplete. Of 38,147 valid results, 32,735 passed checks through 5:00 before the margin filter. No causal effect of momentum or timeouts is identified.</p>
-<p class="note">Data from the 2027 BTAA NCAA Women’s Basketball Dataset, ESPN via SportsDataverse and wehoop. OpenAI Codex assisted with research, analysis, writing, design, implementation and testing. <a class="link" href="https://github.com/Bulitofo/up-three">Code and methods</a> &nbsp; · &nbsp; <a class="link" href="https://upthree.shenshaojun.com/">Interactive story</a></p>{foot(2)}</section></html>"""
+<h3>Where the inference stops</h3><p>Exploratory tests of unanswered points and inferred possession reused the test years. Neither clearly cut error across all 4,510 games. Coverage is incomplete, and these comparisons cannot identify causal effects.</p>
+<p class="note">Data from the 2027 BTAA NCAA Women’s Basketball Dataset, ESPN via SportsDataverse and wehoop. OpenAI Codex assisted with research, analysis, writing, design, implementation and testing. <a class="link" href="https://github.com/Bulitofo/up-three">Methods</a> &nbsp; · &nbsp; <a class="link" href="https://upthree.shenshaojun.com/">Story</a></p>{foot(2)}</section></html>"""
 tmp = base / ".cache/brief.html"
 tmp.write_text(html)
 pdf = base / "docs/Up-Three.pdf"
@@ -125,6 +128,9 @@ with sync_playwright() as pw:
         page.evaluate(
             """[...document.querySelectorAll('section')].map(s=>s.querySelector('footer').getBoundingClientRect().top-s.querySelector('footer').previousElementSibling.getBoundingClientRect().bottom)"""
         )
+    )
+    assert page.evaluate(
+        """[...document.querySelectorAll('section')].every(s=>s.querySelector('footer').getBoundingClientRect().top-s.querySelector('footer').previousElementSibling.getBoundingClientRect().bottom>9)"""
     )
     page.pdf(
         path=str(pdf), print_background=True, prefer_css_page_size=True, tagged=True

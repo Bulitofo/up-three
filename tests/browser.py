@@ -10,13 +10,17 @@ root = Path(__file__).resolve().parents[1]
 url = sys.argv[1] if len(sys.argv) > 1 else (root / "site/index.html").as_uri()
 widths = (320, 390, 768, 1024, 1440)
 with sync_playwright() as p:
-    b = p.chromium.launch(channel=os.getenv("BROWSER_CHANNEL") or None, headless=True)
+    engine = os.getenv("ENGINE", "chromium")
+    b = getattr(p, engine).launch(
+        channel=os.getenv("BROWSER_CHANNEL") if engine == "chromium" else None,
+        headless=True,
+    )
     for width in widths:
         touch = width < 800
         page = b.new_page(
             viewport={"width": width, "height": 844},
             has_touch=touch,
-            is_mobile=touch,
+            is_mobile=touch and engine != "firefox",
             reduced_motion="reduce",
         )
         err = []
@@ -51,23 +55,54 @@ with sync_playwright() as p:
         click("#replay")
         assert text("#replay") == "Pause"
         click("#replay")
-        click('[data-pick="2"]')
+        click('[data-lens="1"]')
+        assert "Net −3" in text("#scores") and "Net +3" in text("#scores")
+        get("#scrub").press("Home")
+        assert "60–54" in text("#scores") and "57–57" in text("#scores")
+        click('[data-lens="5"]')
+        assert "Net +6" in text("#scores")
+        for choice, expected in enumerate(
+            ["Virginia Tech gained", "Maryland lost", "You called it close"]
+        ):
+            click(f'[data-pick="{choice}"]')
+            assert expected in text("#answer")
+
         assert (
             text("#clock") == "0:00"
             and "73–69" in text("#scores")
             and "72–66" in text("#scores")
         )
-        click('[data-sort="change"]')
-        assert "70.9%" in text("#splitChart")
+        assert "316" in text("#flip") and "20.1%" in text("#flip")
+        click('[data-route="02"]')
+        assert "177" in text('[data-route="02"]')
+        assert "118 wins in 177" in text("#detail")
+        get('[data-route="20"]').press("Enter")
+        assert "97 wins in 139" in text("#detail")
+        click("#matrix summary")
+        click('[data-path="11"]')
+        assert "Even over five" in text("#detail")
+        click("#matrix summary")
+        for k in (2, 3, 4, 1):
+            click(f'[data-min="{k}"]')
+            check()
         click("#hold")
-        assert "72.0%" in text("#splitChart")
-        click('[data-sort="strength"]')
+        assert "93" in text("#flip") and "490" in text("#scope")
+        click("#hold")
+        click('[data-sort="net5"]')
+        assert "71.2%" in text("#splitChart")
+        click("#holdRates")
+        assert "71.4%" in text("#splitChart")
+        click('[data-sort="rating"]')
         assert "75.1%" in text("#splitChart")
-        click("#hold")
+        click("#holdRates")
         assert "79.9%" in text("#splitChart")
+        click('[data-sort="net1"]')
+        assert "68.6%" in text("#splitChart")
+        assert "+0.04" in text("#effective") and "−0.36" in text("#effective")
+        assert "Fewer than ten" in text("#near")
         assert "+0.25" in text("#sim") and "−2.35" in text("#sim")
         click('[data-set="elo"]')
-        assert "+14.97" in text("#sim")
+        assert "+14.97" in text("#sim") and "+2.29" in text("#effective")
         click('[data-set="both"]')
         assert "B has the higher" in text("#sim")
         get("#venue").select_option("-1")
@@ -75,7 +110,18 @@ with sync_playwright() as p:
         get("#rating").press("Home")
         get("#lead").press("End")
         assert "A −150" in text("#ratingText") and "+10" in text("#leadText")
-        click("#audit summary")
+        assert "2.80%" in text("#verdict")
+        click('[data-sample="three"]')
+        assert "490" in text("#verdict") and "+0.66%" in text("#gain")
+        click('[data-sample="test"]')
+        for k in (-1, -0.5, 0, 0.5, 2, 1):
+            click(f'[data-bonus="{k}"]')
+            check()
+        assert "−0.19%" in text("#tradeChart") and "+0.40%" in text("#tradeChart")
+        for el in get("#test summary").all():
+            el.click()
+        assert "2026" in text("#sensitivity")
+
         get("#cal svg").wait_for()
         assert "0.143693" in text("#metricTable")
         assert "29 wins in 35" in text("#teamSummary")

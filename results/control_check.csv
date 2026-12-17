@@ -1,0 +1,56 @@
+season,event,n,resolved,comparable,agreed
+2020,Defensive Rebound,433,433,418,399
+2020,JumpShot,257,257,242,232
+2020,LayUpShot,309,309,304,287
+2020,Lost Ball Turnover,191,191,185,174
+2020,Offensive Rebound,83,83,83,78
+2020,Steal,122,122,119,115
+2020,Three Point Jump Shot,107,107,99,96
+2020,Unresolved,502,0,0,0
+2021,Defensive Rebound,342,342,328,316
+2021,JumpShot,279,279,256,247
+2021,LayUpShot,245,245,229,221
+2021,Lost Ball Turnover,126,126,123,119
+2021,Offensive Rebound,66,66,62,58
+2021,Steal,94,94,93,89
+2021,TipShot,2,2,2,2
+2021,Unresolved,383,0,0,0
+2022,Defensive Rebound,537,537,514,476
+2022,JumpShot,380,380,365,352
+2022,LayUpShot,354,354,333,322
+2022,Lost Ball Turnover,204,204,197,189
+2022,Offensive Rebound,97,97,96,87
+2022,Steal,122,122,115,113
+2022,Unresolved,527,0,0,0
+2023,Defensive Rebound,547,547,524,491
+2023,JumpShot,413,413,373,366
+2023,LayUpShot,357,357,335,317
+2023,Lost Ball Turnover,211,211,199,188
+2023,Offensive Rebound,96,96,90,86
+2023,Steal,150,150,145,130
+2023,TipShot,1,1,1,1
+2023,Unresolved,553,0,0,0
+2024,Defensive Rebound,556,556,531,500
+2024,JumpShot,464,464,424,404
+2024,LayUpShot,359,359,337,322
+2024,Lost Ball Turnover,218,218,208,198
+2024,Offensive Rebound,113,113,109,101
+2024,Steal,156,156,151,144
+2024,TipShot,1,1,1,1
+2024,Unresolved,637,0,0,0
+2025,Defensive Rebound,487,487,469,442
+2025,JumpShot,426,426,401,379
+2025,LayUpShot,340,340,327,315
+2025,Lost Ball Turnover,241,241,232,221
+2025,Offensive Rebound,102,102,99,94
+2025,Steal,133,133,129,122
+2025,TipShot,6,6,5,4
+2025,Unresolved,524,0,0,0
+2026,Defensive Rebound,513,513,490,468
+2026,JumpShot,385,385,358,339
+2026,LayUpShot,342,342,323,305
+2026,Lost Ball Turnover,193,193,190,183
+2026,Offensive Rebound,93,93,92,86
+2026,Steal,130,130,123,118
+2026,TipShot,18,18,17,15
+2026,Unresolved,577,0,0,0

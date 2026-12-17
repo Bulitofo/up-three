@@ -8,7 +8,8 @@ import json
 
 import numpy as np
 import pandas as pd
-from core import OUT, ROOT, db, pregame
+from core import CACHE, OUT, ROOT, db, pregame
+from possession import features
 from model import dataset, leaders, xdata
 from scipy.special import expit
 
@@ -85,4 +86,69 @@ for group in j["schools"].values():
             group[str(k)][i][0] for k in range(2020, 2027)
         )
 assert (pd.read_csv(OUT / "sensitivity.csv").eval("lower<0 and upper>0")).all()
+
+
+# Future actions cannot change either new model input.
+ext = pd.read_parquet(CACHE / "extension.parquet")
+c = db()
+c.execute("""create temp table first_part as
+select * from play_by_play where season>=2020 and
+(period_number=3 or (period_number=4 and clock_minutes::int*60+clock_seconds::int>=300));
+create or replace view play_by_play as from first_part""")
+before = features(c).set_index("game_id").loc[ext.game_id]
+for col in ["run", "ball"]:
+    assert np.array_equal(ext[col], before[col])
+assert not (ext.ball.ne(0) & ~ext.last_clock.between(300, 330)).any()
+assert json.loads((OUT / "control_audit.json").read_text())["test"] == [
+    4510,
+    3409,
+    3255,
+    3091,
+]
+for game, expected in zip(j["games"], [[60, 54], [57, 57]]):
+    assert [r for r in game["steps"] if r[0] <= 240][-1][1:] == expected
+for name, N, reverse in [("all", 1575, 316), ("test", 490, 93)]:
+    data = j["windows"][name]
+    assert data["flip"]["1"][0][0] == reverse
+    for k, cells in data["switch"].items():
+        mtx = np.array([[r[:2] for r in row] for row in cells])
+        assert (mtx.sum(axis=1) == np.array(data["net5"])[:, :2]).all()
+        assert (mtx.sum(axis=0) == np.array(data["net" + k])[:, :2]).all()
+        assert list(mtx[0, 2] + mtx[2, 0]) == data["flip"][k][0][:2]
+        assert sum(r[0] for r in data["flip"][k]) == N
+for v in [-1, 0, 1]:
+    for m0, e, d in [(3, 0, 6), (3, 0, -6), (10, -150, 8), (1, 150, -8)]:
+        tr = s[s.season <= 2023]
+        actual = (
+            (tr.site == v)
+            & ((tr.lead - m0).abs() <= 1)
+            & ((tr.strength - e).abs() <= 50)
+            & ((tr.change - d).abs() <= 2)
+        ).sum()
+        assert j["support"][str(v)][m0 - 1][(e + 150) // 25][d + 8] == actual
+assert np.isclose(
+    j["benchmark"]["test"][2]["brier"], m["test"]["metrics"]["strength"]["brier"]
+)
+assert round(j["benchmark"]["swing"][0], 2) == 0.04
+assert np.allclose(
+    j["benchmark"]["swing"][1:],
+    np.quantile(
+        12 * np.array(j["draws"])[:, 3] / np.array(j["draws"])[:, 0], [0.025, 0.975]
+    ),
+    atol=0.00001,
+)
+for name in ["test", "three"]:
+    assert all(
+        v[1] < 0 < v[2]
+        for k, v in j["extension"][name].items()
+        if k in ("net", "net1", "net2", "net3", "net4", "control", "streak")
+    )
+    assert (
+        j["benchmark"][name][4]["relative"][1]
+        < 0
+        < j["benchmark"][name][4]["relative"][2]
+    )
+assert all(
+    j["extension"]["forward" + str(y)]["rating"][1] > 0 for y in range(2023, 2027)
+)
 print("All analysis checks passed")

@@ -1,6 +1,7 @@
 """Render the opening data graphic as a static thumbnail in two aspect ratios."""
 
 import os
+import shutil
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -16,7 +17,7 @@ with sync_playwright() as pw:
         page.goto((root / "site/index.html").as_uri())
         page.add_style_tag(
             content="""
-        body{background:#102421}header,.decision,footer,main>section:not(.open),#scrub,.bare,.court figcaption{display:none}
+        body{background:#102421}header,.decision,footer,main>section:not(.open),#scrub,.bare,.lens,.court figcaption{display:none}
         .front{height:100vh;padding:0;gap:5%}.clockrow{font-size:1.05rem}.clockrow output{margin-left:auto;margin-right:0;font-size:2rem}
         .scores .score{float:none;display:block;font-size:1.45rem}.scores b{font-size:1.2rem}
         .lede h1{font-size:10.7vw}.eyebrow{font-size:.93rem}.deck{font-size:2.5rem;max-width:20ch}
@@ -33,3 +34,5 @@ with sync_playwright() as pw:
         page.evaluate("pathChart()")
         page.screenshot(path=str(filename))
     b.close()
+
+shutil.copyfile(root / "site/cover.png", root / "submission/thumbnail.png")

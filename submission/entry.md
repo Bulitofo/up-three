@@ -12,7 +12,7 @@ Student
 Up Three: Does the Path to a Lead Matter?
 
 **Short description**<br>
-Five minutes left. Two teams lead 60–57. One just erased a deficit. The other led by nine. Which lead would you take? Replay two real games, explore 1,575 three-point leads in NCAA women’s basketball and test your intuition in a simulator. In two later seasons, pregame ratings improved forecasts across close games. Recent scoring added little.
+Five minutes left. Two teams lead 60–57. One erased a deficit. The other led by nine. Which lead would you take? Replay two NCAA women’s basketball games, then follow 1,575 three-point leads. In one game in five, changing the time window reverses the scoring trend. Decide what a rally is worth and test your guess on two later seasons.
 
 **Visualization URL**<br>
 https://upthree.shenshaojun.com/
@@ -24,7 +24,7 @@ https://up-three.shaojun.chatgpt.site/
 Yes
 
 **How AI was used**<br>
-OpenAI Codex assisted with reviewing competition materials and literature, exploring research questions, auditing data, writing and running analysis code, interpreting results, drafting and editing the narrative, creating the visual design and interactions, testing, and deploying the site. All numeric claims derive from computation on the supplied dataset. No synthetic games or generated player statistics were used.
+OpenAI Codex assisted with reviewing competition materials and literature, exploring research questions, auditing data, writing and running analysis code, interpreting results, drafting and editing the narrative, creating the visual design and interactions, testing, and deploying the site. All numeric claims derive from computation on the supplied dataset. The replay games are real. The simulator presents hypothetical scenarios using fitted coefficients.
 
 **Thumbnail**<br>
 [Landscape, 1200 × 630](thumbnail.png) · [Square, 1080 × 1080](square.png)
@@ -36,8 +36,10 @@ Two fourth-quarter score paths converge at a three-point lead with five minutes 
 
 Take a look at these two games. Virginia Tech started the fourth down three. Maryland was up nine. Now both are at home, both lead 60–57, and both have five minutes left. Which position would you pick?
 
-Both teams held on. That tells us how the stories ended. To find out whether the path really helps us predict winners, look at these 1,575 games. Every leader was up three. Sort them by recent scoring. The teams gaining ground and the teams losing ground both won about seven times in ten.
+Now start the replay at 6:00. Virginia Tech led by six. Maryland was tied. Which team looks better over that one minute? Both teams went on to win.
 
-Now sort the same games by pregame strength. The difference is much larger. In the simulator, we can hold the venue and current margin fixed and change just one feature.
+The two colored ribbons follow games where that switch changes the sign of the scoring trend. There are 316 of them, about one in five. The gray ribbons include games where the score moved the same way or stayed even.
 
-Finally, we tested the models on two later seasons. Across close games, pregame ratings helped. Adding recent scoring barely moved prediction error. At exactly three points, there were only 490 test games, so the evidence was less precise. We can measure the value of this particular clue without claiming that every kind of momentum is an illusion.
+Would you trade one point for a rally? The model gives the six-point comeback an edge worth about four hundredths of a point against the six-point slide. The interval crosses zero. Try giving it a full point. Does that improve the forecasts?
+
+The answer depends on which games you check, and neither estimate is precise enough to settle it. Across 4,510 close games, pregame ratings improved forecasts. Adding recent net scoring did little. In the 490 games up exactly three, both estimates were less certain. When you watch the next game, ask when the story of a rally begins.
