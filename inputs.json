@@ -1,0 +1,67 @@
+[
+  {
+    "file": "dictionary.docx",
+    "bytes": 169221,
+    "sha256": "4c48314016fe5bb078a52df3b09622cee01cda93554f10501fc26680f0f632ae"
+  },
+  {
+    "file": "game_box.csv",
+    "bytes": 864157333,
+    "sha256": "cd146a7804fcc5ffec60c716778f1fcee8e53ffbef91f99e4598e625d1defcd2"
+  },
+  {
+    "file": "game_box.parquet",
+    "bytes": 38221486,
+    "sha256": "3e0ed68c93189273a4ad63d6341360ed9841c53a4fcc853d514eea36b4bf1e4b"
+  },
+  {
+    "file": "games.csv",
+    "bytes": 127894702,
+    "sha256": "a6f27cf378b241ddb0b1df92ad60e25904bbd7575e9b9ca2df0f734538bb42a3"
+  },
+  {
+    "file": "games.parquet",
+    "bytes": 14285523,
+    "sha256": "5ee5077a7d36a4972f40872ee0286c399113e7a0cf7d6606014fce9fb24a7ddc"
+  },
+  {
+    "file": "play_by_play.csv",
+    "bytes": 7356979201,
+    "sha256": "4a9a03bf5c3db849a1f6529161c0f158d80f40fbbd8ff7a8fded8d2e0b4d8415"
+  },
+  {
+    "file": "play_by_play.parquet",
+    "bytes": 650242552,
+    "sha256": "979acc4a006640a3d32539465169f198fe4fda89bc3a9b516a0dd0cfec978933"
+  },
+  {
+    "file": "rankings.csv",
+    "bytes": 38416,
+    "sha256": "213aec43d1842ea8f79c6124ffbb91f487e613ac684112bce63f1eb2a29a7c82"
+  },
+  {
+    "file": "rankings.parquet",
+    "bytes": 32517,
+    "sha256": "a796ab794c4af932af4345edcc7354d80cf4a32237a2e37dbc7b04770c71ee81"
+  },
+  {
+    "file": "team_box.csv",
+    "bytes": 56401428,
+    "sha256": "36f3acd0db1e717088e52d30ae6e5394cf924d1c3711e3dec51b9670c33d50ed"
+  },
+  {
+    "file": "team_box.parquet",
+    "bytes": 6327008,
+    "sha256": "80bfb6921ef26f4c40e8a8175a10171cad7bf81417112ff21f8174a574928025"
+  },
+  {
+    "file": "teams.csv",
+    "bytes": 641708,
+    "sha256": "4dfa108da4ffdb43ede88abc9ce7add5208503490b3b463748605d6a2db7e2cd"
+  },
+  {
+    "file": "teams.parquet",
+    "bytes": 238494,
+    "sha256": "2d1100805f5756081ad75f2d20f40fbc893a206e19b412680cc6103745b2225f"
+  }
+]

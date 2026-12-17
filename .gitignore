@@ -1,0 +1,12 @@
+.DS_Store
+.cache/
+.env*
+.venv/
+raw/
+__pycache__/
+*.pyc
+*.parquet
+*.docx
+node_modules/
+*.zip
+.ruff_cache/
