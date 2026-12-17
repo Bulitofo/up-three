@@ -115,7 +115,7 @@ html += f"""</tbody></table><p class="note">The top three rows use the change si
 <div class="contrast"><div><strong>Evenly matched opponents</strong><span>From three down vs. nine up</span><b>+0.25 pp</b><span>95% range −2.35 to +3.02 pp</span></div><div><strong>No change in margin</strong><span>Elo advantage of +100 vs. −100</span><b>+14.97 pp</b><span>95% range +12.89 to +17.06 pp</span></div></div>
 <p class="note">pp = percentage points. We refit on 1,000 resamples of training weeks for these model ranges and used 5,000 paired resamples of test weeks for error comparisons. Repeated teams can make intervals too narrow.</p>
 <h3>Where the inference stops</h3><p>Exploratory tests of unanswered points and inferred possession reused the test years. Neither clearly cut error across all 4,510 games. Coverage is incomplete, and these comparisons cannot identify causal effects.</p>
-<p class="note">Data from the 2027 BTAA NCAA Women’s Basketball Dataset, ESPN via SportsDataverse and wehoop. OpenAI Codex assisted with research, analysis, writing, design, implementation and testing. <a class="link" href="https://github.com/Bulitofo/up-three">Methods</a> &nbsp; · &nbsp; <a class="link" href="https://upthree.shenshaojun.com/">Story</a></p>{foot(2)}</section></html>"""
+<p class="note">Data from the 2027 BTAA NCAA Women’s Basketball Dataset, ESPN via SportsDataverse and wehoop. OpenAI Codex assisted with research, analysis, writing, design and development. <a class="link" href="https://github.com/Bulitofo/up-three">Methods</a> &nbsp; · &nbsp; <a class="link" href="https://upthree.shenshaojun.com/">Story</a></p>{foot(2)}</section></html>"""
 tmp = base / ".cache/brief.html"
 tmp.write_text(html)
 pdf = base / "docs/Up-Three.pdf"

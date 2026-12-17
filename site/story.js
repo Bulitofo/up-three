@@ -178,13 +178,6 @@ function jump(e) {
   );
   pathChart();
 }
-$("#paths").onpointerdown = (e) => {
-  $("#paths").setPointerCapture(e.pointerId);
-  jump(e);
-};
-$("#paths").onpointermove = (e) => {
-  if (e.buttons === 1) jump(e);
-};
 function select(btn, list) {
   $$(list).forEach((b) =>
     b.setAttribute("aria-pressed", b === btn ? "true" : "false"),
@@ -211,6 +204,7 @@ let minutes = 1,
   route = "";
 const words = ["Gained", "Even", "Lost"];
 function drawFlow() {
+  arrangePaths();
   const held = $("#hold").checked,
     data = STUDY.windows[held ? "test" : "all"];
   const cells = data.switch[minutes],
@@ -401,9 +395,9 @@ function drawFlow() {
             "</tr>",
         )
         .join("") +
-      '</tbody></table><p class="note">Select a count for the win rate. Select it again to reset.</p>';
+      '</tbody></table><p class="note">Tap a count for the win rate. Tap again to reset.</p>';
   $("#grid caption").textContent =
-    "Rows show five minutes. Columns show " + minutes + " min.";
+    "Rows show 5 min. Columns show " + minutes + " min.";
   $$("[data-path]").forEach((btn) => {
     const [i, j] = btn.dataset.path;
     btn.textContent = cells[i][j][0];
@@ -518,15 +512,28 @@ function simulate() {
     [lo, hi] = interval(draws[0].map((v, i) => v - draws[1][i]));
   html +=
     axis +
-    `<div class="gap"><b>A minus B &nbsp; ${signed(dif * 100, 2)} percentage points</b><span>95% interval &nbsp; ${signed(lo * 100, 2)} to ${signed(hi * 100, 2)} points</span><span>${lo === hi ? "These scenarios are identical." : lo <= 0 && hi >= 0 ? "The range includes zero. Either team could have the edge." : (lo > 0 ? "A" : "B") + " has the higher estimate across this interval."}</span></div>`;
+    `<div class="gap"><b>Gap in win chance (A − B) &nbsp; ${signed(dif * 100, 2)} percentage points</b><span>95% interval &nbsp; ${signed(lo * 100, 2)} to ${signed(hi * 100, 2)} percentage points</span><span>${lo === hi ? "These scenarios are identical." : lo <= 0 && hi >= 0 ? "The range includes zero. Either team could have the edge." : (lo > 0 ? "A" : "B") + " has the higher estimate across this interval."}</span></div>`;
   $("#sim").innerHTML = html;
+  const perHundred = out.map((p) => Math.round(p * 100));
+  $("#bench").innerHTML =
+    '<span>Expected wins per 100 games</span><div><b class="mint">A &nbsp;' +
+    perHundred[0] +
+    '</b><b class="orange">B &nbsp;' +
+    perHundred[1] +
+    "</b></div><small>" +
+    (lo === hi
+      ? "Same assumptions, same forecast."
+      : lo <= 0 && hi >= 0
+        ? "Too close to call. The range covers zero."
+        : (lo > 0 ? "Team A" : "Team B") + " has the clearer edge.") +
+    "</small>";
   const points = (b) => ((2 * g * b[2]) / 100 + 2 * d * b[3]) / b[0];
   const value = points(STUDY.models.coefficients.path);
   const [low, high] = interval(STUDY.draws.map(points));
   $("#effective").innerHTML =
     "<strong>" +
     signed(value, 2) +
-    "</strong> points <span>95% interval " +
+    "</strong> points for A vs. B <span>95% interval " +
     signed(low, 2) +
     " to " +
     signed(high, 2) +
@@ -650,8 +657,8 @@ function gainChart() {
   $("#gain").innerHTML = svg(w, h, accessible.join(". "), a);
   $("#verdict").innerHTML =
     sample === "test"
-      ? "<b>2.80% less error</b> with pregame ratings in 4,510 close games. Recent net scoring then cut error by less than 0.01%. Its interval includes zero."
-      : "<b>None of the four intervals excludes zero</b> in the 490 games with a three-point lead. The evidence for pregame strength comes from the wider sample.";
+      ? "<b>Knowing team strength cut forecast error by 2.80%.</b> In 4,510 close games, adding the scoring swing then cut error by less than 0.01%. That tiny change could be noise."
+      : "<b>No clear winner among the four clues.</b> In just 490 games up three, every range crosses zero. The clearer result for team strength comes from the wider sample.";
   const table = (title, heads, rows) =>
     "<table><caption>" +
     title +
@@ -692,6 +699,15 @@ $$("[data-sample]").forEach(
 );
 let bonus = 1;
 function trade() {
+  const formatLead = (x) => Number(x.toFixed(2)).toString();
+  $("#bonusRead").textContent =
+    bonus === 0
+      ? "Both leads stay at 3. The model gives no extra credit for the scoring trend."
+      : "Both teams lead by 3. With this bonus, the model treats the rising team as " +
+        formatLead(3 + bonus / 2) +
+        " ahead and the falling team as " +
+        formatLead(3 - bonus / 2) +
+        " ahead.";
   const w = measure("#tradeChart"),
     h = 176,
     x = (v) => 18 + ((v + 0.025) / 0.05) * (w - 36);
@@ -716,7 +732,7 @@ function trade() {
       y = 39 + i * 76,
       c = lo > 0 ? green : hi < 0 ? rust : ink;
     const label = (i ? "Up three" : "Within ten") + " · " + num(n);
-    const summary = bonus === 0 ? "Baseline" : rel(mid) + " gain";
+    const summary = bonus === 0 ? "Baseline" : rel(mid);
     const ci =
       bonus === 0
         ? "No bonus applied"
@@ -865,6 +881,312 @@ function teams() {
 }
 $("#season").onchange = teams;
 $("#school").onchange = teams;
+// Keep a single set of controls, records and focus targets across viewport changes.
+const narrow = matchMedia("(max-width: 840px)");
+let pathView = "grid";
+function arrangePaths() {
+  const small = narrow.matches;
+  const isGrid = small && pathView === "grid";
+  const place = (child, parent) => {
+    if ($(child).parentNode !== $(parent)) $(parent).append($(child));
+  };
+  place("#counts", small ? "#mobileTable" : "#matrix");
+  place("#detail", small ? "#mobileDetail" : "#desktopDetail");
+  $("#matrix").hidden = small;
+  $("#mobileTable").hidden = !isGrid;
+  $("#viewSwitch").hidden = !small;
+  $("#flow").hidden = isGrid;
+  $("#ribbons").hidden = isGrid;
+  $("#flowCaption").hidden = isGrid;
+  select($('[data-view="' + pathView + '"]'), "[data-view]");
+}
+$$("[data-view]").forEach(
+  (b) =>
+    (b.onclick = () => {
+      pathView = b.dataset.view;
+      drawFlow();
+    }),
+);
+function menu(on) {
+  $("#navOpen").setAttribute("aria-expanded", String(on));
+  $("#sections").classList.toggle("show", on);
+}
+$("#navOpen").onclick = () => menu(!$("#sections").classList.contains("show"));
+document.addEventListener("click", (e) => {
+  if (!e.target.closest("#navOpen")) menu(false);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && $("#sections").classList.contains("show")) {
+    menu(false);
+    $("#navOpen").focus();
+  }
+});
+narrow.addEventListener("change", () => {
+  menu(false);
+  drawFlow();
+});
+
+// Ignore vertical page scrolls on the score plot. A tap or horizontal drag still scrubs.
+let origin = null;
+$("#paths").onpointerdown = (e) => {
+  if (!e.isPrimary) return;
+  origin = { x: e.clientX, y: e.clientY, moved: false };
+  $("#paths").setPointerCapture(e.pointerId);
+};
+$("#paths").onpointermove = (e) => {
+  if (!origin || !e.isPrimary) return;
+  const dx = Math.abs(e.clientX - origin.x),
+    dy = Math.abs(e.clientY - origin.y);
+  if (!origin.moved && dy > 7 && dy > dx) {
+    origin = null;
+    return;
+  }
+  if (dx > 6 || origin.moved) {
+    origin.moved = true;
+    jump(e);
+  }
+};
+$("#paths").onpointerup = (e) => {
+  if (origin && e.isPrimary) jump(e);
+  origin = null;
+};
+$("#paths").onpointercancel = () => {
+  origin = null;
+};
+for (const input of $$(".sliders input[type=range]")) {
+  const row = document.createElement("div");
+  row.className = "nudge";
+  input.before(row);
+  const name = { run: "swing", rating: "Elo gap", lead: "lead" }[input.id];
+  function changeBy(dir) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = dir === 1 ? "+" : "−";
+    b.setAttribute(
+      "aria-label",
+      (dir === 1 ? "Increase " : "Decrease ") + name,
+    );
+    b.setAttribute("aria-controls", input.id);
+    b.onclick = () => {
+      if (dir === 1) input.stepUp();
+      else input.stepDown();
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+    return b;
+  }
+  row.append(changeBy(-1), input, changeBy(1));
+}
+
+// Short reading path. Every score and chart mark comes from the same study payload.
+const tour = $("#tour"),
+  wData = STUDY.windows.all;
+let page = 0;
+function tourLines(t) {
+  const x = (s) => 34 + ((s - t) * 300) / (300 - t);
+  const y = (m) => 12 + (9 - m) * 9;
+  let a = "";
+  for (const m of [9, 6, 3, 0, -3]) {
+    a += line(x(t), y(m), x(300), y(m), m === 0 ? "#91a9a1" : "#38564f", 1);
+    a += txt(26, y(m) + 4, m ? signed(m) : "Tie", "end", "#c3d6ce");
+  }
+  for (const sec of [t, (t + 300) / 2, 300])
+    a += txt(x(sec), 144, clock(sec), "middle", "#d2e0da");
+  games.forEach((g, j) => {
+    const [_, h, v] = g.steps.filter((r) => r[0] <= t).at(-1);
+    const d =
+      "M" +
+      x(t) +
+      "," +
+      y(h - v) +
+      g.steps
+        .filter((r) => r[0] > t && r[0] <= 300)
+        .map(([s, home, away]) => "H" + x(s) + "V" + y(home - away))
+        .join("") +
+      "H" +
+      x(300);
+    a +=
+      '<path d="' +
+      d +
+      '" stroke-width="3.4" fill="none" stroke="' +
+      (j ? orange : mint) +
+      '" ' +
+      (j ? 'stroke-dasharray="7 3"' : "") +
+      "/>";
+  });
+  a +=
+    dot(x(300), y(3), 5, "white") +
+    txt(x(300) + 8, y(3) + 5, "+3", "start", "#ffffff", "marker");
+  return (
+    '<div class="tourLines" aria-hidden="true">' +
+    svg(368, 150, "Margin", a) +
+    "</div>"
+  );
+}
+function compareAt(t) {
+  const score = ([_, h, a]) => h + "–" + a;
+  return (
+    tourLines(t) +
+    '<div class="atClock"><div><span>Home team</span><span>' +
+    clock(t) +
+    "</span><span>5:00</span><span>Net</span></div>" +
+    games
+      .map((g, i) => {
+        const at = (sec) => g.steps.filter((r) => r[0] <= sec).at(-1);
+        const start = at(t),
+          end = at(300),
+          delta = end[1] - end[2] - start[1] + start[2];
+        return (
+          '<div><b class="' +
+          (i ? "orange" : "mint") +
+          '">' +
+          g.name +
+          "</b><span>" +
+          score(start) +
+          "</span><span>" +
+          score(end) +
+          "</span><strong>" +
+          signed(delta) +
+          "</strong></div>"
+        );
+      })
+      .join("") +
+    "</div>"
+  );
+}
+function showDots() {
+  const groups = wData.flip[1],
+    total = groups.reduce((n, r) => n + r[0], 0);
+  const rev = groups[0][0];
+  const points = Array.from({ length: total }, (_, i) =>
+    dot(
+      3 + 6 * (i % 63),
+      3 + 6 * Math.floor(i / 63),
+      2.18,
+      i < rev ? orange : "#77918a",
+    ),
+  ).join("");
+  return (
+    '<div class="swarm">' +
+    svg(
+      378,
+      150,
+      num(rev) +
+        " out of " +
+        num(total) +
+        " games switched direction. Each dot is a game.",
+      points,
+    ) +
+    '</div><p class="legend"><span>' +
+    num(rev) +
+    " reversed</span><span>" +
+    num(total - rev) +
+    " others</span></p>"
+  );
+}
+function winBars() {
+  return (
+    '<div class="fastBars">' +
+    [0, 2]
+      .map((idx, i) => {
+        const [n, w] = wData.net5[idx],
+          p = w / n;
+        return (
+          "<div><span>" +
+          (i ? "Lost ground" : "Gained ground") +
+          "</span><b>" +
+          pct(p) +
+          '</b></div><div class="trackRate" aria-hidden="true"><i style="width:' +
+          pct(p, 4) +
+          '"></i></div>'
+        );
+      })
+      .join("") +
+    "</div>"
+  );
+}
+const chapters = [
+  [
+    "Which lead feels safer?",
+    "Five minutes left. Both lead 60–57.",
+    "Virginia Tech rallied. Maryland’s lead shrank.",
+    "Start at 6:00",
+  ],
+  [
+    "Both trends flip.",
+    "Zoom in on 6:00–5:00.",
+    "Virginia Tech lost ground. Maryland gained it. Both won.",
+    "See 1,575 games",
+  ],
+  [
+    "One game in five.",
+    "One dot per game. All up three at 5:00.",
+    "Compare five minutes with one. In 316 games, gains became losses or vice versa.",
+    "Who won?",
+  ],
+  [
+    "Almost a tie.",
+    "Win rates by five-minute trend",
+    "Both won about seven in ten. A rally? Ask “Since when?”",
+    "Explore evidence",
+  ],
+];
+function turn(k) {
+  page = k;
+  const [title, cue, take, next] = chapters[k];
+  $("#tourTitle").textContent = title;
+  $("#cue").textContent = cue;
+  $("#tourViz").innerHTML =
+    k < 2 ? compareAt(k ? 240 : 0) : k === 2 ? showDots() : winBars();
+  $("#take").textContent = take;
+  $("#next").textContent = next;
+  $("#count").textContent = k + 1 + " / 4";
+  $("#prev").disabled = !k;
+  $("#checkRead").hidden = k !== 3;
+  $("#feedback").textContent = "";
+  select(null, "[data-recall]");
+  $$(".track i").forEach((el, i) => el.classList.toggle("past", i <= k));
+  $("#pageTurn").scrollTop = 0;
+  $("#scene").focus({ preventScroll: true });
+}
+function openTour() {
+  pause();
+  menu(false);
+  tour.showModal();
+  document.documentElement.classList.add("tourMode");
+  turn(0);
+}
+$("#tourStart").onclick = openTour;
+$("#prev").onclick = () => {
+  if (page > 0) turn(page - 1);
+};
+$("#next").onclick = () => {
+  if (page < 3) {
+    turn(page + 1);
+    return;
+  }
+  tour.close();
+  $("#story").setAttribute("tabindex", "-1");
+  $("#story").focus({ preventScroll: true });
+  $("#story").scrollIntoView();
+};
+$("#closeTour").onclick = () => tour.close();
+tour.onclose = () => document.documentElement.classList.remove("tourMode");
+tour.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowLeft" && page > 0) turn(page - 1);
+  if (e.key === "ArrowRight" && page < 3) turn(page + 1);
+});
+$$("[data-recall]").forEach(
+  (btn) =>
+    (btn.onclick = () => {
+      select(btn, "[data-recall]");
+      $("#feedback").textContent =
+        btn.dataset.recall === "trend"
+          ? "Exactly. Same leader, different trend."
+          : "The leader stayed the same. Only the scoring trend flipped.";
+      $("#feedback").scrollIntoView({ block: "nearest" });
+    }),
+);
+
 function draw() {
   simulate();
   trade();

@@ -45,6 +45,30 @@ with sync_playwright() as p:
             assert not any(t in text("body") for t in ("NaN", "undefined", "Infinity"))
 
         check()
+        if width <= 840:
+            click("#navOpen")
+            assert get("#sections").is_visible()
+            click("#navOpen")
+        click("#tourStart")
+        assert "49–52" in text("#tour") and "+6" in text("#tour")
+        click("#next")
+        assert "60–54" in text("#tour") and "−3" in text("#tour")
+        click("#prev")
+        assert "Which lead feels safer" in text("#tour")
+        click("#next")
+        click("#next")
+        assert get(".swarm circle").count() == 1575 and "316" in text("#take")
+        click("#next")
+        assert "71.2%" in text("#scene") and "71.6%" in text("#scene")
+        click('[data-recall="team"]')
+        assert "stayed the same" in text("#feedback")
+        click('[data-recall="trend"]')
+        assert "Exactly" in text("#feedback")
+        click("#closeTour")
+        assert not get("#tour").is_visible()
+        get("#tourStart").press("Enter")
+        page.keyboard.press("Escape")
+        get("#tour").wait_for(state="hidden")
         assert text("#scores").count("60–57") == 2 and text("#clock") == "5:00"
         get("#scrub").press("Home")
         assert (
@@ -73,15 +97,23 @@ with sync_playwright() as p:
             and "72–66" in text("#scores")
         )
         assert "316" in text("#flip") and "20.1%" in text("#flip")
+        if width <= 840:
+            for btn in get("[data-path]").all():
+                rect = btn.bounding_box()
+                assert min(rect["width"], rect["height"]) >= 44
+                click('[data-path="' + btn.get_attribute("data-path") + '"]')
+                assert "games" in text("#detail")
+            click('[data-view="flow"]')
         click('[data-route="02"]')
         assert "177" in text('[data-route="02"]')
         assert "118 wins in 177" in text("#detail")
         get('[data-route="20"]').press("Enter")
         assert "97 wins in 139" in text("#detail")
-        click("#matrix summary")
+        click('[data-view="grid"]' if width <= 840 else "#matrix summary")
         click('[data-path="11"]')
         assert "Even over five" in text("#detail")
-        click("#matrix summary")
+        if width > 840:
+            click("#matrix summary")
         for k in (2, 3, 4, 1):
             click(f'[data-min="{k}"]')
             check()
@@ -98,6 +130,11 @@ with sync_playwright() as p:
         assert "79.9%" in text("#splitChart")
         click('[data-sort="net1"]')
         assert "68.6%" in text("#splitChart")
+        assert text("#bench").count("73") == 2
+        click('button[aria-label="Increase lead"]')
+        assert "+4" in text("#leadText")
+        click('button[aria-label="Decrease lead"]')
+        assert "+3" in text("#leadText")
         assert "+0.04" in text("#effective") and "−0.36" in text("#effective")
         assert "Fewer than ten" in text("#near")
         assert "+0.25" in text("#sim") and "−2.35" in text("#sim")
@@ -117,6 +154,7 @@ with sync_playwright() as p:
         for k in (-1, -0.5, 0, 0.5, 2, 1):
             click(f'[data-bonus="{k}"]')
             check()
+        assert "3.5" in text("#bonusRead") and "2.5" in text("#bonusRead")
         assert "−0.19%" in text("#tradeChart") and "+0.40%" in text("#tradeChart")
         for el in get("#test summary").all():
             el.click()

@@ -8,7 +8,7 @@
 **Shaojun Shen · UIUC Gies MSBA**<br>
 An independent student project using the 2027 BTAA Data Viz Championship dataset.
 
-With five minutes left in a women’s college basketball game, should a three-point lead feel safer if you just came from behind? The interactive story begins with two real games and compares the information in recent scoring with the information in pregame team strength.
+Open the [90-second story](https://upthree.shenshaojun.com/) using the clock at the top of the page. Two teams lead 60–57. Both look like they have the momentum, depending on when you start counting. Follow four short scenes and check what you remember. The full study lets you trace individual groups, adjust the forecast and challenge it with your own bonus for a rally.
 
 - **Change the window.** Among 1,575 three-point leads at 5:00, 316 (20.1%) changed from a net gain to a net loss or vice versa when the view narrowed from five minutes to one.
 - **Put the rally on the scoreboard.** A six-point gain versus a six-point loss at equal strength was worth an estimated 0.04 points of lead in the fitted model. Its 95% interval runs from −0.36 to +0.46 points. Readers can test six alternative weights on later seasons.
@@ -57,6 +57,7 @@ For the separate format audit, include the six CSVs and dictionary (rename the l
 python -m pip install playwright==1.66.0
 python -m playwright install chromium
 python tests/browser.py
+python tests/first_visit.py
 python tests/cover.py
 python analysis/brief.py
 ```
@@ -65,4 +66,4 @@ Set BROWSER_CHANNEL=chrome to use installed Chrome. For other engines, install t
 
 ## Provenance and assistance
 
-Official competition files originate from ESPN via SportsDataverse/wehoop according to the supplied dictionary. See [methods](docs/methods.md) for sources and [entry notes](submission/entry.md) for full AI disclosure. OpenAI Codex assisted with research, statistical programming, interpretation, writing, design, implementation, testing and publication. The project is independent of the NCAA, member schools and the competition organizers. Font licenses are included alongside the files.
+Official competition files originate from ESPN via SportsDataverse/wehoop according to the supplied dictionary. See [methods](docs/methods.md) for sources and [entry notes](submission/entry.md) for full AI disclosure. OpenAI Codex assisted with research, analysis, writing, design and development. The project is independent of the NCAA, member schools and the competition organizers. Font licenses are included alongside the files.

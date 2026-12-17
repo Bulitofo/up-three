@@ -1587,3 +1587,662 @@ nav a:first-child {
     gap: 5px;
   }
 }
+[hidden] {
+  display: none !important;
+}
+#tourStart,
+#navOpen {
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 14px;
+  font-size: 0.9rem;
+}
+#tourStart {
+  display: flex;
+  border-color: var(--mint);
+  margin-right: auto;
+  margin-left: 32px;
+  background: var(--mint);
+  color: var(--ink);
+}
+#tourStart:hover {
+  background: white;
+}
+#navOpen {
+  display: none;
+  color: white;
+  border-color: #738d85;
+}
+#navOpen:after {
+  content: "+";
+  font-size: 1.15rem;
+  padding-left: 3px;
+}
+#navOpen[aria-expanded="true"]:after {
+  content: "−";
+}
+#sections a {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+#tour {
+  padding: 0;
+  background: var(--ink);
+  color: var(--paper);
+  width: min(92vw, 670px);
+  max-width: 100vw;
+  border: 1px solid #47685f;
+  max-height: 94dvh;
+  height: min(710px, 94dvh);
+  overflow: hidden;
+  margin: auto;
+  --pad: clamp(19px, 5vw, 48px);
+}
+#tour[open] {
+  display: flex;
+  flex-direction: column;
+}
+#tour::backdrop {
+  background: rgb(8 22 19 / 0.82);
+}
+.tourMode {
+  overflow: hidden;
+}
+.tourhead,
+.tourfoot,
+.legend,
+.knowledge,
+.fastBars > div,
+.track {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.tourhead,
+.tourfoot {
+  padding: 13px var(--pad);
+  flex-shrink: 0;
+}
+.tourhead .brand {
+  font-size: 1.35rem;
+}
+#count {
+  margin-left: auto;
+  font: 0.88rem var(--mono);
+  color: var(--mint);
+}
+#tour button {
+  min-height: 46px;
+  color: var(--paper);
+  border-color: #829e95;
+}
+#closeTour {
+  margin-right: -12px;
+  border: 0;
+  padding: 8px 12px;
+}
+#tour button:is(:hover, [aria-pressed="true"]):not(:disabled),
+#tour #next {
+  color: var(--ink);
+  background: var(--mint);
+  border-color: var(--mint);
+}
+#tour button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#tour button:focus-visible {
+  outline-color: #ffd391;
+}
+#tour #next:hover {
+  background: white;
+}
+.track {
+  gap: 4px;
+  margin-inline: var(--pad);
+}
+.track i {
+  flex: 1;
+  height: 4px;
+  background: #44645c;
+}
+.track i.past {
+  background: var(--orange);
+}
+#pageTurn {
+  padding: clamp(22px, 5vh, 45px) var(--pad) 20px;
+  overflow: auto;
+  flex: 1;
+  overscroll-behavior: contain;
+}
+#scene {
+  outline: none;
+}
+#tour h2 {
+  font-size: clamp(2.2rem, 6vw, 3.7rem);
+  letter-spacing: -0.04em;
+}
+#cue,
+#take {
+  font-size: clamp(1.03rem, 2vw, 1.22rem);
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+}
+#cue {
+  color: #ccded6;
+  margin-top: 14px;
+}
+#tourViz {
+  margin: clamp(16px, 3.5vh, 36px) 0;
+}
+.atClock > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) 1fr 1fr 0.55fr;
+  text-align: right;
+  gap: 4px;
+  border-bottom: 1px solid #4a6860;
+  align-items: center;
+  padding: 14px 0;
+  font-size: clamp(1rem, 2.7vw, 1.4rem);
+}
+.atClock > div:first-child {
+  font: 500 0.87rem var(--mono);
+  color: #cfe3d9;
+  padding: 0 0 8px;
+}
+.atClock > div strong {
+  font: 800 2.5rem Barlow;
+}
+.atClock > div > :first-child {
+  text-align: left;
+}
+.swarm {
+  max-width: 500px;
+  margin: auto;
+}
+.legend {
+  justify-content: center;
+  gap: 24px;
+  margin-top: 13px;
+  font-size: 0.9rem;
+  color: #e0efe8;
+}
+.legend span:before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 100%;
+  background: #77918a;
+  margin-right: 8px;
+}
+.legend span:first-child:before {
+  background: var(--orange);
+}
+.trackRate {
+  height: 10px;
+  background: #416059;
+  margin-top: 5px;
+}
+.trackRate i {
+  height: 100%;
+  background: var(--mint);
+}
+.trackRate:last-child i {
+  background: var(--orange);
+}
+.trackRate + div {
+  margin-top: 14px;
+}
+.tourfoot {
+  border-top: 1px solid #58746b;
+  padding-block: 18px;
+  flex-wrap: wrap;
+}
+#checkRead {
+  margin-top: 18px;
+}
+#checkRead h3 {
+  font-size: 1.03rem;
+}
+.knowledge {
+  margin: 10px 0;
+}
+.knowledge button {
+  flex: 1;
+  padding: 9px;
+}
+#feedback {
+  font-size: 0.975rem;
+  color: var(--mint);
+  font-weight: 600;
+}
+#viewSwitch {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0;
+}
+#viewSwitch button {
+  flex: 1;
+}
+#grid button {
+  width: 100%;
+  min-height: 46px;
+}
+#grid td {
+  padding: 3px;
+}
+#grid td,
+#grid th {
+  border: none;
+}
+#grid th {
+  padding: 5px 3px;
+  text-align: center;
+}
+#grid th:first-child {
+  text-align: left;
+}
+#grid button[data-path="02"] {
+  color: var(--green);
+  background: #d3ede2;
+  border-color: var(--green);
+}
+#grid button[data-path="20"] {
+  color: #91320c;
+  background: #ffe0d5;
+  border-color: var(--red);
+}
+#grid button[aria-pressed="true"] {
+  color: white;
+  background: var(--ink);
+  border-color: var(--ink);
+}
+#grid caption {
+  margin-bottom: 4px;
+}
+#verdict,
+#bonusRead {
+  margin: 0 0 19px;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+#bench {
+  padding: 12px 0 18px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.97rem;
+}
+#bench div {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  font-size: 1.5rem;
+  margin: 6px 0;
+}
+#bench small {
+  display: block;
+  font-size: 0.9rem;
+}
+.nudge {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 8px 0 22px;
+}
+.nudge button {
+  min-height: 46px;
+  min-width: 46px;
+  font-size: 1.45rem;
+  padding: 5px 9px;
+  line-height: 1;
+}
+.sliders .nudge input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  height: 45px;
+}
+#scrub {
+  height: 44px;
+}
+#replay,
+.lens button,
+.hold {
+  min-height: 44px;
+}
+input[type="range"]::-webkit-slider-thumb {
+  height: 23px;
+  width: 23px;
+  margin-top: -10px;
+}
+input[type="range"]::-moz-range-thumb {
+  height: 23px;
+  width: 23px;
+}
+@media (max-width: 1050px) {
+  #tourStart {
+    margin-left: 15px;
+    padding-inline: 10px;
+  }
+  #sections {
+    gap: 15px;
+  }
+}
+@media (max-width: 840px) {
+  #navOpen {
+    display: flex;
+  }
+  #sections {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    background: var(--ink);
+    border-top: 1px solid var(--rule);
+    padding: 8px 5% 15px;
+  }
+  #sections.show {
+    display: block;
+  }
+  #sections a {
+    border-bottom: 1px solid #3a574f;
+    min-height: 48px;
+    font-size: 1rem;
+  }
+  #tourStart {
+    margin-left: auto;
+    margin-right: 12px;
+  }
+  #mobileDetail #detail {
+    color: var(--ink);
+    border-block: 1px solid var(--rule);
+    padding: 14px 0;
+    margin: 15px 0 0;
+    font-size: 1rem;
+    min-height: 105px;
+  }
+  .flowgrid {
+    gap: 25px;
+  }
+  #mobileTable .note {
+    font-size: 0.88rem;
+  }
+  #mobileTable #counts {
+    padding-bottom: 0;
+  }
+  #bench {
+    position: sticky;
+    top: 57px;
+    z-index: 4;
+    background: var(--ink);
+    padding: 10px 0 12px;
+  }
+  #bench div {
+    font-size: 1.22rem;
+    line-height: 1.1;
+  }
+  #bench span,
+  #bench small {
+    font-size: 0.89rem;
+  }
+  .nudge {
+    margin-bottom: 16px;
+  }
+  .sliders input,
+  .sliders select,
+  .sliders button {
+    scroll-margin-top: 140px;
+  }
+  .trade .tabs button {
+    min-width: 44px;
+  }
+  .look button {
+    min-width: 48px;
+  }
+  #look .hold {
+    margin-bottom: 4px;
+  }
+  .trade .tabs {
+    gap: 4px;
+  }
+  .tabs:not(.lens) button {
+    min-height: 46px;
+  }
+}
+@media (max-width: 600px) {
+  #tour {
+    width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    border: 0;
+    --pad: 5.4vw;
+  }
+  .tourhead {
+    padding-top: max(9px, env(safe-area-inset-top));
+    padding-bottom: 9px;
+  }
+  .tourfoot {
+    padding-top: 12px;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .tourfoot button {
+    padding: 9px 13px;
+  }
+  #tour #next {
+    flex: 1;
+  }
+  #pageTurn {
+    padding-top: 5vh;
+  }
+  .atClock > div {
+    font-size: clamp(0.86rem, 3.8vw, 1.18rem);
+  }
+  .atClock > div:first-child {
+    font-size: 0.78rem;
+  }
+  .atClock > div strong {
+    font-size: 2rem;
+  }
+  #tourStart,
+  #navOpen {
+    font-size: 0.86rem;
+    padding: 6px 10px;
+  }
+  #tourStart {
+    margin-right: 8px;
+    gap: 6px;
+  }
+  header .mast > .brand {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .flowtext #balance {
+    font-size: 0.95rem;
+  }
+  #grid caption {
+    font-size: 0.9rem;
+  }
+  .knowledge button {
+    padding: 8px 4px;
+    font-size: 0.87rem;
+  }
+  #mobileTable #counts button {
+    font-size: 1rem;
+  }
+  .intro {
+    margin-top: 10px;
+  }
+  .front {
+    gap: 16px;
+  }
+  .by {
+    margin-top: 10px;
+  }
+  .court .clockrow {
+    letter-spacing: 0.03em;
+  }
+}
+@media (max-width: 360px) {
+  #tourStart,
+  #navOpen {
+    font-size: 0.8rem;
+    padding-inline: 8px;
+  }
+  #tourStart {
+    margin-right: 6px;
+  }
+  .tourfoot button {
+    font-size: 0.85rem;
+    padding: 7px;
+  }
+  .atClock > div {
+    font-size: 0.81rem;
+  }
+  #tour h2 {
+    font-size: 2rem;
+  }
+  .trade .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .lens {
+    gap: 4px;
+  }
+}
+@media (max-height: 690px) {
+  #pageTurn {
+    padding-top: 15px;
+  }
+  #tourViz {
+    margin: 13px 0;
+  }
+  #tour h2 {
+    font-size: 2.05rem;
+  }
+  #cue,
+  #take {
+    font-size: 0.96rem;
+    margin-top: 7px;
+    line-height: 1.35;
+  }
+  .tourhead,
+  .tourfoot {
+    padding-block: 6px;
+  }
+  .trackRate + div,
+  #checkRead {
+    margin-top: 9px;
+  }
+  #checkRead h3 {
+    font-size: 0.95rem;
+  }
+  #feedback {
+    font-size: 0.88rem;
+  }
+  .tourhead .brand {
+    font-size: 1.1rem;
+  }
+  #bench {
+    position: static;
+  }
+}
+@media print {
+  #tourStart,
+  #navOpen,
+  #tour {
+    display: none !important;
+  }
+}
+#cue,
+#take {
+  text-wrap: pretty;
+}
+.tourLines {
+  margin: 0 auto 16px;
+  max-width: 375px;
+}
+.atClock > div b::before {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 6px;
+  width: 18px;
+  border-top: 3px solid currentColor;
+}
+.atClock > div b.orange::before {
+  border-top-style: dashed;
+}
+#pageTurn {
+  padding-top: clamp(17px, 3.5vh, 32px);
+}
+#tourViz {
+  margin-block: clamp(16px, 2.6vh, 23px);
+}
+.atClock > div {
+  padding: 9px 0;
+}
+@media (max-width: 460px) {
+  .atClock > div b::before {
+    width: 12px;
+    margin-right: 4px;
+  }
+  .atClock > div b {
+    font-size: 0.9rem;
+  }
+  .atClock > div {
+    grid-template-columns: minmax(0, 1.8fr) 1fr 1fr 0.55fr;
+  }
+}
+@media (max-width: 375px) {
+  .atClock > div b {
+    font-size: 0.8rem;
+  }
+  .atClock > div b::before {
+    width: 10px;
+  }
+}
+@media (max-height: 715px) {
+  .tourLines {
+    display: none;
+  }
+  .atClock > div b::before {
+    display: none;
+  }
+}
+@media (max-height: 690px) {
+  #pageTurn {
+    padding-top: 15px;
+  }
+  #tourViz {
+    margin: 13px 0;
+  }
+}
+@media (min-height: 716px) and (max-height: 819px) {
+  .tourLines {
+    max-width: 340px;
+  }
+  .atClock > div {
+    padding: 7px 0;
+  }
+  .tourhead,
+  .tourfoot {
+    padding-block: 10px;
+  }
+  #pageTurn {
+    padding-top: 19px;
+  }
+}
+@media (min-width: 601px) {
+  #tour h2 {
+    font-size: clamp(2.2rem, 5.5vw, 3.45rem);
+  }
+  #tourViz {
+    margin-block: 17px;
+  }
+}

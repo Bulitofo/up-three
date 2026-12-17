@@ -12,7 +12,7 @@ Student
 Up Three: Does the Path to a Lead Matter?
 
 **Short description**<br>
-Five minutes left. Two teams lead 60–57. One erased a deficit. The other led by nine. Which lead would you take? Replay two NCAA women’s basketball games, then follow 1,575 three-point leads. In one game in five, changing the time window reverses the scoring trend. Decide what a rally is worth and test your guess on two later seasons.
+Five minutes left. Two teams lead 60–57. Which lead feels safer? Replay two NCAA women’s basketball games and explore 1,575 three-point leads. In one game in five, switching from a five-minute window to one minute reverses the scoring trend. The teams that gained ground and those that lost it both won about seven in ten.
 
 **Visualization URL**<br>
 https://upthree.shenshaojun.com/
@@ -24,7 +24,7 @@ https://up-three.shaojun.chatgpt.site/
 Yes
 
 **How AI was used**<br>
-OpenAI Codex assisted with reviewing competition materials and literature, exploring research questions, auditing data, writing and running analysis code, interpreting results, drafting and editing the narrative, creating the visual design and interactions, testing, and deploying the site. All numeric claims derive from computation on the supplied dataset. The replay games are real. The simulator presents hypothetical scenarios using fitted coefficients.
+OpenAI Codex assisted with research, analysis, writing, design and development.
 
 **Thumbnail**<br>
 [Landscape, 1200 × 630](thumbnail.png) · [Square, 1080 × 1080](square.png)
@@ -34,12 +34,14 @@ Two fourth-quarter score paths converge at a three-point lead with five minutes 
 
 ## Suggested showcase script
 
-Take a look at these two games. Virginia Tech started the fourth down three. Maryland was up nine. Now both are at home, both lead 60–57, and both have five minutes left. Which position would you pick?
+Five minutes left. Two home teams lead 60–57. Virginia Tech has come from behind. Maryland was ahead by nine. Which lead feels safer?
 
-Now start the replay at 6:00. Virginia Tech led by six. Maryland was tied. Which team looks better over that one minute? Both teams went on to win.
+Start the clock at six minutes. Virginia Tech just lost three points of its lead. Maryland just broke a tie. Both teams went on to win.
 
-The two colored ribbons follow games where that switch changes the sign of the scoring trend. There are 316 of them, about one in five. The gray ribbons include games where the score moved the same way or stayed even.
+Now look at the dots. Each is a game with a three-point lead and five minutes left. Orange marks the games where the direction flipped when we changed the window. That happened in 316 of 1,575 games. About one in five.
 
-Would you trade one point for a rally? The model gives the six-point comeback an edge worth about four hundredths of a point against the six-point slide. The interval crosses zero. Try giving it a full point. Does that improve the forecasts?
+Which group won more often? Looking at the full five minutes, teams that gained ground won about seven in ten. So did teams that lost ground.
 
-The answer depends on which games you check, and neither estimate is precise enough to settle it. Across 4,510 close games, pregame ratings improved forecasts. Adding recent net scoring did little. In the 490 games up exactly three, both estimates were less certain. When you watch the next game, ask when the story of a rally begins.
+Across 4,510 close games in two later seasons, knowing team strength helped the forecast. Recent net scoring added little. The evidence was less clear at exactly three points.
+
+Next time you hear a team is on a roll, ask “Since when?”
